@@ -43,7 +43,8 @@ export const registerSchema = z.object({
     .regex(
       /[^\p{L}\p{N}]/u,
       "Пароль має містити хоча б один спеціальний символ",
-    ),
+  ),
+  asOwner: z.boolean(),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;

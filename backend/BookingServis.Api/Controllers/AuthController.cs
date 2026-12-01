@@ -35,7 +35,8 @@ public class AuthController(
         if (!createResult.Succeeded)
             return RegistrationFailed(createResult);
 
-        var roleResult = await userManager.AddToRoleAsync(user, Roles.Traveler);
+        var role = request.AsOwner ? Roles.Owner : Roles.Traveler;
+        var roleResult = await userManager.AddToRoleAsync(user, role);
         if (!roleResult.Succeeded)
         {
             await userManager.DeleteAsync(user);

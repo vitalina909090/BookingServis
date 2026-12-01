@@ -21,6 +21,7 @@ export function RegisterPage() {
       email: "",
       phoneNumber: "",
       password: "",
+      asOwner: false,
     },
   });
 
@@ -74,6 +75,10 @@ export function RegisterPage() {
           error={errors.password?.message}
           {...register("password")}
         />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" {...register("asOwner")} />Я власник житла
+          (хочу розміщувати оголошення)
+        </label>
         <button
           type="submit"
           disabled={registerUser.isPending}

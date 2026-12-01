@@ -7,7 +7,8 @@ public record RegisterRequest(
     [Required, MaxLength(128)] string Password,
     [Required, MinLength(2), MaxLength(100)] string FirstName,
     [Required, MinLength(2), MaxLength(100)] string LastName,
-    [MaxLength(32)] string? PhoneNumber);
+    [MaxLength(32)] string? PhoneNumber,
+    bool AsOwner = false);
 
 public record LoginRequest(
     [Required, EmailAddress] string Email,

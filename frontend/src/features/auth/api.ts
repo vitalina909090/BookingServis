@@ -28,6 +28,7 @@ export function useRegister() {
           email: values.email,
           phoneNumber: values.phoneNumber || null,
           password: values.password,
+          asOwner: values.asOwner,
         }),
       }),
     onSuccess: (data) => setAuth(data.accessToken, data.user),
