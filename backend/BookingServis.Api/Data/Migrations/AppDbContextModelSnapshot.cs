@@ -37,6 +37,21 @@ namespace BookingServis.Api.Data.Migrations
                     b.ToTable("AccommodationAmenity");
                 });
 
+            modelBuilder.Entity("AccommodationTag", b =>
+                {
+                    b.Property<Guid>("AccommodationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TagsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("AccommodationId", "TagsId");
+
+                    b.HasIndex("TagsId");
+
+                    b.ToTable("AccommodationTag");
+                });
+
             modelBuilder.Entity("BookingServis.Api.Entities.Accommodation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -256,6 +271,41 @@ namespace BookingServis.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("BookingServis.Api.Entities.Tag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Tags");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -397,6 +447,21 @@ namespace BookingServis.Api.Data.Migrations
                     b.HasOne("BookingServis.Api.Entities.Amenity", null)
                         .WithMany()
                         .HasForeignKey("AmenitiesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AccommodationTag", b =>
+                {
+                    b.HasOne("BookingServis.Api.Entities.Accommodation", null)
+                        .WithMany()
+                        .HasForeignKey("AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookingServis.Api.Entities.Tag", null)
+                        .WithMany()
+                        .HasForeignKey("TagsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

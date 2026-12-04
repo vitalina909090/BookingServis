@@ -10,7 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Accommodation> Accommodations => Set<Accommodation>();
     public DbSet<Amenity> Amenities => Set<Amenity>();
-
+    public DbSet<Tag> Tags => Set<Tag>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -27,12 +27,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .HasForeignKey(a => a.OwnerId)
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasMany(a => a.Amenities).WithMany();
+            e.HasMany(a => a.Tags).WithMany();
         });
 
         builder.Entity<Amenity>(e =>
         {
             e.Property(a => a.Group).HasConversion<string>().HasMaxLength(32);
             e.HasIndex(a => a.Code).IsUnique();
+        });
+
+        builder.Entity<Tag>(e =>
+        {
+            e.Property(t => t.Kind).HasConversion<string>().HasMaxLength(32);
+            e.HasIndex(t => t.Code).IsUnique();
         });
     }
 }

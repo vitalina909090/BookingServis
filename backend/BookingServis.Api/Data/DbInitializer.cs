@@ -69,4 +69,49 @@ public static class DbInitializer
 
         await db.SaveChangesAsync();
     }
+
+    public static async Task SeedTagsAsync(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        (string Code, string Name, TagKind Kind)[] defaults =
+        [
+            ("by-the-sea", "By the sea", TagKind.Surrounding),
+            ("mountains", "Mountains", TagKind.Surrounding),
+            ("city", "City", TagKind.Surrounding),
+            ("forest", "Forest", TagKind.Surrounding),
+            ("lake", "Lake", TagKind.Surrounding),
+            ("desert", "Desert", TagKind.Surrounding),
+
+            ("peaceful", "Peaceful", TagKind.Highlight),
+            ("family-friendly", "Family-friendly", TagKind.Highlight),
+            ("central", "Central", TagKind.Highlight),
+            ("stylish", "Stylish", TagKind.Highlight),
+            ("unique", "Unique", TagKind.Highlight),
+            ("great-views", "Great views", TagKind.Highlight),
+            ("spacious", "Spacious", TagKind.Highlight)
+        ];
+
+        var existing = (await db.Tags.Select(t => t.Code).ToListAsync()).ToHashSet();
+
+        for (var i = 0; i < defaults.Length; i++)
+        {
+            var (code, name, kind) = defaults[i];
+
+            if (existing.Contains(code))
+                continue;
+
+            db.Tags.Add(new Tag
+            {
+                Id = Guid.NewGuid(),
+                Code = code,
+                Name = name,
+                Kind = kind,
+                SortOrder = i
+            });
+        }
+
+        await db.SaveChangesAsync();
+    }
 }

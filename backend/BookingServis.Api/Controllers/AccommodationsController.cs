@@ -14,6 +14,8 @@ namespace BookingServis.Api.Controllers;
 [Authorize(Roles = Roles.Owner)]
 public class AccommodationsController(AppDbContext db) : ControllerBase
 {
+    private const int MaxHighlights = 2;
+
     private Guid CurrentUserId => Guid.Parse(User.FindFirstValue("sub")!);
 
     [HttpGet]
@@ -22,6 +24,7 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
     {
         var items = await db.Accommodations
             .Include(a => a.Amenities)
+            .Include(a => a.Tags)
             .Where(a => a.OwnerId == CurrentUserId)
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync();
@@ -50,9 +53,16 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         if (amenities is null)
             return AmenitiesError();
 
+        var tags = await LoadTagsAsync(request.TagIds);
+        if (tags is null)
+            return TagsError();
+        if (!HighlightsWithinLimit(tags))
+            return HighlightsError();
+
         var item = new Accommodation { Id = Guid.NewGuid(), OwnerId = CurrentUserId };
         Apply(item, request);
         item.Amenities = amenities;
+        item.Tags = tags;
 
         db.Accommodations.Add(item);
         await db.SaveChangesAsync();
@@ -77,8 +87,15 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         if (amenities is null)
             return AmenitiesError();
 
+        var tags = await LoadTagsAsync(request.TagIds);
+        if (tags is null)
+            return TagsError();
+        if (!HighlightsWithinLimit(tags))
+            return HighlightsError();
+
         Apply(item, request);
         item.Amenities = amenities;
+        item.Tags = tags;
         await db.SaveChangesAsync();
 
         return Ok(ToDto(item));
@@ -102,6 +119,7 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
     private Task<Accommodation?> FindMineAsync(Guid id) =>
         db.Accommodations
             .Include(a => a.Amenities)
+            .Include(a => a.Tags)
             .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == CurrentUserId);
 
     private static bool NightsAreValid(AccommodationRequest r) =>
@@ -128,6 +146,32 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
     private ObjectResult AmenitiesError() =>
         Problem(
             title: "Some selected amenities do not exist",
+            statusCode: StatusCodes.Status400BadRequest);
+
+    private async Task<List<Tag>?> LoadTagsAsync(List<Guid>? ids)
+    {
+        var distinct = ids?.Distinct().ToList() ?? [];
+        if (distinct.Count == 0)
+            return [];
+
+        var found = await db.Tags
+            .Where(t => t.IsActive && distinct.Contains(t.Id))
+            .ToListAsync();
+
+        return found.Count == distinct.Count ? found : null;
+    }
+
+    private static bool HighlightsWithinLimit(List<Tag> tags) =>
+        tags.Count(t => t.Kind == TagKind.Highlight) <= MaxHighlights;
+
+    private ObjectResult TagsError() =>
+        Problem(
+            title: "Some selected tags do not exist",
+            statusCode: StatusCodes.Status400BadRequest);
+
+    private ObjectResult HighlightsError() =>
+        Problem(
+            title: "You can choose up to 2 highlights",
             statusCode: StatusCodes.Status400BadRequest);
 
     private static void Apply(Accommodation a, AccommodationRequest r)
@@ -169,6 +213,9 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         a.Amenities
             .OrderBy(x => x.Group).ThenBy(x => x.SortOrder)
             .Select(x => new AmenityDto(x.Id, x.Code, x.Name, x.Group))
-            .ToList()
-    );
+            .ToList(),
+        a.Tags
+            .OrderBy(x => x.Kind).ThenBy(x => x.SortOrder)
+            .Select(x => new TagDto(x.Id, x.Code, x.Name, x.Kind))
+            .ToList());
 }

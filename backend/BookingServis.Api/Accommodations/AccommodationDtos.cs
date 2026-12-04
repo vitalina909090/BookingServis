@@ -27,7 +27,8 @@ public record AccommodationRequest(
     [Range(0, 365)] int? AdvanceNoticeDays,
     CancellationPolicy? CancellationPolicy,
     [MaxLength(100)] string? RegistrationNumber,
-    List<Guid>? AmenityIds
+    List<Guid>? AmenityIds,
+    List<Guid>? TagIds
 );
 
 public record AccommodationDto(
@@ -57,7 +58,8 @@ public record AccommodationDto(
     int? AdvanceNoticeDays,
     CancellationPolicy? CancellationPolicy,
     string? RegistrationNumber,
-    List<AmenityDto> Amenities
+    List<AmenityDto> Amenities,
+    List<TagDto> Tags
 );
 
 public record AmenityDto(
@@ -65,4 +67,11 @@ public record AmenityDto(
     string Code,
     string Name,
     AmenityGroup Group
+);
+
+public record TagDto(
+    Guid Id,
+    string Code,
+    string Name,
+    TagKind Kind
 );

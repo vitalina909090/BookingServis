@@ -70,6 +70,7 @@ var app = builder.Build();
 // Seed roles into the database
 await DbInitializer.SeedRolesAsync(app.Services);
 await DbInitializer.SeedAmenitiesAsync(app.Services);
+await DbInitializer.SeedTagsAsync(app.Services);
 
 if (app.Environment.IsDevelopment())
 {
