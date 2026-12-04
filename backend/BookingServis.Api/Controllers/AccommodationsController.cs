@@ -21,6 +21,7 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
     public async Task<ActionResult<List<AccommodationDto>>> GetMine()
     {
         var items = await db.Accommodations
+            .Include(a => a.Amenities)
             .Where(a => a.OwnerId == CurrentUserId)
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync();
@@ -45,8 +46,13 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         if (!NightsAreValid(request))
             return NightsError();
 
+        var amenities = await LoadAmenitiesAsync(request.AmenityIds);
+        if (amenities is null)
+            return AmenitiesError();
+
         var item = new Accommodation { Id = Guid.NewGuid(), OwnerId = CurrentUserId };
         Apply(item, request);
+        item.Amenities = amenities;
 
         db.Accommodations.Add(item);
         await db.SaveChangesAsync();
@@ -67,7 +73,12 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         if (!NightsAreValid(request))
             return NightsError();
 
+        var amenities = await LoadAmenitiesAsync(request.AmenityIds);
+        if (amenities is null)
+            return AmenitiesError();
+
         Apply(item, request);
+        item.Amenities = amenities;
         await db.SaveChangesAsync();
 
         return Ok(ToDto(item));
@@ -89,7 +100,9 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
     }
 
     private Task<Accommodation?> FindMineAsync(Guid id) =>
-        db.Accommodations.FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == CurrentUserId);
+        db.Accommodations
+            .Include(a => a.Amenities)
+            .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == CurrentUserId);
 
     private static bool NightsAreValid(AccommodationRequest r) =>
         r.MinNights is null || r.MaxNights is null || r.MinNights <= r.MaxNights;
@@ -97,6 +110,24 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
     private ObjectResult NightsError() =>
         Problem(
             title: "Мінімум ночей не може бути більшим за максимум",
+            statusCode: StatusCodes.Status400BadRequest);
+
+    private async Task<List<Amenity>?> LoadAmenitiesAsync(List<Guid>? ids)
+    {
+        var distinct = ids?.Distinct().ToList() ?? [];
+        if (distinct.Count == 0)
+            return [];
+
+        var found = await db.Amenities
+            .Where(a => a.IsActive && distinct.Contains(a.Id))
+            .ToListAsync();
+
+        return found.Count == distinct.Count ? found : null;
+    }
+
+    private ObjectResult AmenitiesError() =>
+        Problem(
+            title: "Some selected amenities do not exist",
             statusCode: StatusCodes.Status400BadRequest);
 
     private static void Apply(Accommodation a, AccommodationRequest r)
@@ -134,5 +165,10 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         a.PetsAllowed, a.SmokingAllowed, a.EventsAllowed,
         a.AdditionalRules, a.CheckInMethod, a.CheckInInstructions,
         a.InstantBook, a.MinNights, a.MaxNights, a.AdvanceNoticeDays,
-        a.CancellationPolicy, a.RegistrationNumber);
+        a.CancellationPolicy, a.RegistrationNumber,
+        a.Amenities
+            .OrderBy(x => x.Group).ThenBy(x => x.SortOrder)
+            .Select(x => new AmenityDto(x.Id, x.Code, x.Name, x.Group))
+            .ToList()
+    );
 }

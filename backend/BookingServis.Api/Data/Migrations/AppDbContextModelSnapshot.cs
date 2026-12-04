@@ -22,6 +22,21 @@ namespace BookingServis.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AccommodationAmenity", b =>
+                {
+                    b.Property<Guid>("AccommodationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AmenitiesId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("AccommodationId", "AmenitiesId");
+
+                    b.HasIndex("AmenitiesId");
+
+                    b.ToTable("AccommodationAmenity");
+                });
+
             modelBuilder.Entity("BookingServis.Api.Entities.Accommodation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -126,6 +141,41 @@ namespace BookingServis.Api.Data.Migrations
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Accommodations");
+                });
+
+            modelBuilder.Entity("BookingServis.Api.Entities.Amenity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Amenities");
                 });
 
             modelBuilder.Entity("BookingServis.Api.Entities.AppUser", b =>
@@ -334,6 +384,21 @@ namespace BookingServis.Api.Data.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("AccommodationAmenity", b =>
+                {
+                    b.HasOne("BookingServis.Api.Entities.Accommodation", null)
+                        .WithMany()
+                        .HasForeignKey("AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookingServis.Api.Entities.Amenity", null)
+                        .WithMany()
+                        .HasForeignKey("AmenitiesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BookingServis.Api.Entities.Accommodation", b =>

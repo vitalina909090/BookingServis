@@ -1,5 +1,6 @@
 ﻿using BookingServis.Api.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookingServis.Api.Data;
 
@@ -17,5 +18,55 @@ public static class DbInitializer
                 await roleManager.CreateAsync(new IdentityRole<Guid>(role));
             }
         }
+    }
+
+    public static async Task SeedAmenitiesAsync(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        (string Code, string Name, AmenityGroup Group)[] defaults =
+        [
+            ("wifi", "Wi-Fi", AmenityGroup.Essentials),
+            ("kitchen", "Kitchen", AmenityGroup.Essentials),
+            ("washer", "Washer", AmenityGroup.Essentials),
+            ("air-conditioning", "Air conditioning", AmenityGroup.Essentials),
+            ("heating", "Heating", AmenityGroup.Essentials),
+            ("workspace", "Workspace", AmenityGroup.Essentials),
+            ("tv", "TV", AmenityGroup.Essentials),
+
+            ("pool", "Pool", AmenityGroup.Standout),
+            ("hot-tub", "Hot tub", AmenityGroup.Standout),
+            ("fireplace", "Fireplace", AmenityGroup.Standout),
+            ("sauna", "Sauna", AmenityGroup.Standout),
+            ("panoramic-view", "Panoramic view", AmenityGroup.Standout),
+            ("free-parking", "Free parking", AmenityGroup.Standout),
+
+            ("smoke-alarm", "Smoke alarm", AmenityGroup.Safety),
+            ("first-aid-kit", "First aid kit", AmenityGroup.Safety),
+            ("fire-extinguisher", "Fire extinguisher", AmenityGroup.Safety),
+            ("co-alarm", "Carbon monoxide alarm", AmenityGroup.Safety)
+        ];
+
+        var existing = (await db.Amenities.Select(a => a.Code).ToListAsync()).ToHashSet();
+
+        for (var i = 0; i < defaults.Length; i++)
+        {
+            var (code, name, group) = defaults[i];
+
+            if (existing.Contains(code))
+                continue;
+
+            db.Amenities.Add(new Amenity
+            {
+                Id = Guid.NewGuid(),
+                Code = code,
+                Name = name,
+                Group = group,
+                SortOrder = i
+            });
+        }
+
+        await db.SaveChangesAsync();
     }
 }

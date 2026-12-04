@@ -40,4 +40,5 @@ public class Accommodation
     public CancellationPolicy? CancellationPolicy { get; set; }
 
     [MaxLength(100)] public string? RegistrationNumber { get; set; }
+    public List<Amenity> Amenities { get; set; } = [];
 }
