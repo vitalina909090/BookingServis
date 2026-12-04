@@ -24,6 +24,14 @@ export function MainLayout() {
           <div className="ml-auto flex items-center gap-4">
             {token ? (
               <>
+                {user?.roles.includes("Owner") && (
+                  <Link
+                    to="/owner/accommodations"
+                    className="text-blue-600 hover:underline"
+                  >
+                    My listings
+                  </Link>
+                )}
                 <Link to="/profile" className="text-blue-600 hover:underline">
                   {user?.firstName ?? "Профіль"}
                 </Link>

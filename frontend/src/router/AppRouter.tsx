@@ -7,6 +7,7 @@ import { ErrorPage } from "@/pages/ErrorPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { MainLayout } from "@/shared/layouts/MainLayout";
+import { MyAccommodationsPage } from "@/features/accommodations/pages/MyAccommodationsPage";
 
 export const router = createBrowserRouter([
   {
@@ -16,26 +17,37 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <HomePage />
+        element: <HomePage />,
       },
       {
         path: "login",
-        element: <LoginPage />
+        element: <LoginPage />,
       },
       {
         path: "register",
-        element: <RegisterPage />
+        element: <RegisterPage />,
       },
       {
         element: <ProtectedRoute />,
-        children: [{
-          path: "profile",
-          element: <ProfilePage />
-        }],
+        children: [
+          {
+            path: "profile",
+            element: <ProfilePage />,
+          },
+        ],
+      },
+      {
+        element: <ProtectedRoute role="Owner" />,
+        children: [
+          {
+            path: "owner/accommodations",
+            element: <MyAccommodationsPage />,
+          },
+        ],
       },
       {
         path: "*",
-        element: <NotFoundPage />
+        element: <NotFoundPage />,
       },
     ],
   },
