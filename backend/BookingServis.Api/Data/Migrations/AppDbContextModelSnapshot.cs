@@ -271,6 +271,62 @@ namespace BookingServis.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("BookingServis.Api.Entities.RoomType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccommodationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Bathrooms")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Bedrooms")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Beds")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("CleaningFee")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int?>("MaxGuests")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MonthlyDiscountPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("PricePerNight")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SizeSquareMeters")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WeekendPremiumPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WeeklyDiscountPercent")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccommodationId");
+
+                    b.ToTable("RoomTypes");
+                });
+
             modelBuilder.Entity("BookingServis.Api.Entities.Tag", b =>
                 {
                     b.Property<Guid>("Id")
@@ -477,6 +533,17 @@ namespace BookingServis.Api.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("BookingServis.Api.Entities.RoomType", b =>
+                {
+                    b.HasOne("BookingServis.Api.Entities.Accommodation", "Accommodation")
+                        .WithMany("RoomTypes")
+                        .HasForeignKey("AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Accommodation");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -526,6 +593,11 @@ namespace BookingServis.Api.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("BookingServis.Api.Entities.Accommodation", b =>
+                {
+                    b.Navigation("RoomTypes");
                 });
 #pragma warning restore 612, 618
         }

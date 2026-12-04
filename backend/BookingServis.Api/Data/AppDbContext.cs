@@ -11,6 +11,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Accommodation> Accommodations => Set<Accommodation>();
     public DbSet<Amenity> Amenities => Set<Amenity>();
     public DbSet<Tag> Tags => Set<Tag>();
+    public DbSet<RoomType> RoomTypes => Set<RoomType>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -40,6 +42,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             e.Property(t => t.Kind).HasConversion<string>().HasMaxLength(32);
             e.HasIndex(t => t.Code).IsUnique();
+        });
+
+        builder.Entity<RoomType>(e =>
+        {
+            e.Property(r => r.PricePerNight).HasPrecision(10, 2);
+            e.Property(r => r.CleaningFee).HasPrecision(10, 2);
+
+            e.HasOne(r => r.Accommodation)
+                .WithMany(a => a.RoomTypes)
+                .HasForeignKey(r => r.AccommodationId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

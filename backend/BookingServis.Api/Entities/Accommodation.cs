@@ -42,4 +42,5 @@ public class Accommodation
     [MaxLength(100)] public string? RegistrationNumber { get; set; }
     public List<Amenity> Amenities { get; set; } = [];
     public List<Tag> Tags { get; set; } = [];
+    public List<RoomType> RoomTypes { get; set; } = [];
 }
