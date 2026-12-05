@@ -5,4 +5,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type CancellationPolicy = number;
+export type CancellationPolicy = typeof CancellationPolicy[keyof typeof CancellationPolicy] | null;
+
+
+export const CancellationPolicy = {
+  Flexible: 'Flexible',
+  Moderate: 'Moderate',
+  Strict: 'Strict',
+} as const;

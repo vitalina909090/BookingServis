@@ -103,6 +103,7 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id)
     {
@@ -110,11 +111,18 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         if (item is null)
             return NotFound();
 
+        if (!CanDelete(item.Status))
+            return Problem(
+                title: "Цей об'єкт не можна видалити в поточному статусі",
+                statusCode: StatusCodes.Status409Conflict);
+
         db.Accommodations.Remove(item);
         await db.SaveChangesAsync();
 
         return NoContent();
     }
+    private static bool CanDelete(AccommodationStatus status) =>
+        status is AccommodationStatus.Draft;
 
     private Task<Accommodation?> FindMineAsync(Guid id) =>
         db.Accommodations

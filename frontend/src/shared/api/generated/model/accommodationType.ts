@@ -5,4 +5,15 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AccommodationType = number;
+export type AccommodationType = typeof AccommodationType[keyof typeof AccommodationType] | null;
+
+
+export const AccommodationType = {
+  House: 'House',
+  Apartment: 'Apartment',
+  Cabin: 'Cabin',
+  Villa: 'Villa',
+  GuestHouse: 'GuestHouse',
+  Hotel: 'Hotel',
+  Hostel: 'Hostel',
+} as const;

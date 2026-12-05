@@ -1112,10 +1112,21 @@
         }
       },
       "AccommodationStatus": {
-        "type": "integer"
+        "enum": [
+          "Draft"
+        ]
       },
       "AccommodationType": {
-        "type": "integer"
+        "enum": [
+          "House",
+          "Apartment",
+          "Cabin",
+          "Villa",
+          "GuestHouse",
+          "Hotel",
+          "Hostel",
+          null
+        ]
       },
       "AmenityDto": {
         "required": [
@@ -1142,7 +1153,11 @@
         }
       },
       "AmenityGroup": {
-        "type": "integer"
+        "enum": [
+          "Essentials",
+          "Standout",
+          "Safety"
+        ]
       },
       "AuthResponse": {
         "required": [
@@ -1165,10 +1180,21 @@
         }
       },
       "CancellationPolicy": {
-        "type": "integer"
+        "enum": [
+          "Flexible",
+          "Moderate",
+          "Strict",
+          null
+        ]
       },
       "CheckInMethod": {
-        "type": "integer"
+        "enum": [
+          "SmartLock",
+          "Keypad",
+          "Lockbox",
+          "HostGreets",
+          null
+        ]
       },
       "LoginRequest": {
         "required": [
@@ -1532,7 +1558,10 @@
         }
       },
       "TagKind": {
-        "type": "integer"
+        "enum": [
+          "Surrounding",
+          "Highlight"
+        ]
       },
       "UserDto": {
         "required": [

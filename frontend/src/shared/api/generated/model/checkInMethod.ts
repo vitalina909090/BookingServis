@@ -5,4 +5,12 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type CheckInMethod = number;
+export type CheckInMethod = typeof CheckInMethod[keyof typeof CheckInMethod] | null;
+
+
+export const CheckInMethod = {
+  SmartLock: 'SmartLock',
+  Keypad: 'Keypad',
+  Lockbox: 'Lockbox',
+  HostGreets: 'HostGreets',
+} as const;

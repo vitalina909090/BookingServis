@@ -5,4 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type TagKind = number;
+export type TagKind = typeof TagKind[keyof typeof TagKind];
+
+
+export const TagKind = {
+  Surrounding: 'Surrounding',
+  Highlight: 'Highlight',
+} as const;

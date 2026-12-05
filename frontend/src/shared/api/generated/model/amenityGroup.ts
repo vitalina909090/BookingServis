@@ -5,4 +5,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AmenityGroup = number;
+export type AmenityGroup = typeof AmenityGroup[keyof typeof AmenityGroup];
+
+
+export const AmenityGroup = {
+  Essentials: 'Essentials',
+  Standout: 'Standout',
+  Safety: 'Safety',
+} as const;

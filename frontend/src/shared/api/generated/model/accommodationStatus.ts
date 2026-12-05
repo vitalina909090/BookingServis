@@ -5,4 +5,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AccommodationStatus = number;
+export type AccommodationStatus = typeof AccommodationStatus[keyof typeof AccommodationStatus];
+
+
+export const AccommodationStatus = {
+  Draft: 'Draft',
+} as const;
