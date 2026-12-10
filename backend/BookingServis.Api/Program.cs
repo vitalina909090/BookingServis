@@ -1,13 +1,11 @@
-using BookingServis.Api.Auth;
-using BookingServis.Api.Data;
-using BookingServis.Api.Entities;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using BookingServis.Api.Common;
+using BookingServis.Application.Abstractions.Identity;
+using BookingServis.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,34 +21,17 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(o => ConfigureJson(o.SerializerOptions));
 builder.Services.AddOpenApi();
 
-// Database
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+// Errors: бизнес-исключения -> 400/404, остальное -> 500
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
 
-// Identity
-builder.Services
-    .AddIdentityCore<AppUser>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 8;
-        options.Password.RequireNonAlphanumeric = true;
-        options.Password.RequireDigit = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireUppercase = true;
-    })
-    .AddRoles<IdentityRole<Guid>>()
-    .AddEntityFrameworkStores<AppDbContext>()
-    .AddSignInManager();
+// Infrastructure
+builder.Services.AddInfrastructure(builder.Configuration);
 
-// JWT: options and token service
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
-builder.Services.AddSingleton<ITokenService, TokenService>();
-builder.Services.AddHttpContextAccessor();
-
+// JWT: options and token validation
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
     ?? throw new InvalidOperationException("Missing 'Jwt' configuration section.");
 
-// Token validation for incoming requests
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -74,10 +55,10 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Seed roles into the database
-await DbInitializer.SeedRolesAsync(app.Services);
-await DbInitializer.SeedAmenitiesAsync(app.Services);
-await DbInitializer.SeedTagsAsync(app.Services);
+// Roles, amenities, tags
+await app.Services.SeedAsync();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
@@ -86,7 +67,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Who is the user, then what are they allowed to do
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -1,0 +1,45 @@
+using BookingServis.Application.Abstractions.Identity;
+using BookingServis.Application.Abstractions.Persistence;
+using BookingServis.Application.Catalog;
+using BookingServis.Infrastructure.Identity;
+using BookingServis.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BookingServis.Infrastructure;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseNpgsql(config.GetConnectionString("Default")));
+
+        services.AddIdentityCore<AppUser>(options =>
+        {
+            options.User.RequireUniqueEmail = true;
+            options.Password.RequiredLength = 8;
+            options.Password.RequireNonAlphanumeric = true;
+            options.Password.RequireDigit = true;
+            options.Password.RequireLowercase = true;
+            options.Password.RequireUppercase = true;
+        })
+        .AddRoles<IdentityRole<Guid>>()
+        .AddEntityFrameworkStores<AppDbContext>()
+        .AddSignInManager();
+
+        services.Configure<JwtOptions>(config.GetSection(JwtOptions.SectionName));
+
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddSingleton<ITokenService, TokenService>();
+        services.AddHttpContextAccessor();
+
+        services.AddScoped<IAccommodationService, AccommodationService>();
+        services.AddScoped<IRoomTypeService, RoomTypeService>();
+
+        return services;
+    }
+}
