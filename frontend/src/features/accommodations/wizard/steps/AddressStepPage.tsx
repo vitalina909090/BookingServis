@@ -87,9 +87,6 @@ export function AddressStepPage() {
         />
       </fieldset>
 
-      <p className="text-sm text-gray-600">
-        Map and exact location settings will be added later.
-      </p>
     </StepForm>
   );
 }

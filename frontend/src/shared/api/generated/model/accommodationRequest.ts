@@ -40,21 +40,12 @@ export interface AccommodationRequest {
   checkInInstructions: string | null;
   /** @nullable */
   instantBook: boolean | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  minNights: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  maxNights: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  advanceNoticeDays: number | string | null;
+  /** @nullable */
+  minNights: number | null;
+  /** @nullable */
+  maxNights: number | null;
+  /** @nullable */
+  advanceNoticeDays: number | null;
   cancellationPolicy: null | CancellationPolicy;
   /** @nullable */
   registrationNumber: string | null;

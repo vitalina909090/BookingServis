@@ -96,6 +96,14 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         Apply(item, request);
         item.Amenities = amenities;
         item.Tags = tags;
+
+        if (item.Status == AccommodationStatus.Published)
+        {
+            var missing = PublishRules.FindMissing(item, item.RoomTypes);
+            if (missing.Count > 0)
+                return ValidationProblem(PublishRules.ToProblem(missing));
+        }
+
         await db.SaveChangesAsync();
 
         return Ok(ToDto(item));
@@ -103,18 +111,12 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id)
     {
         var item = await FindMineAsync(id);
         if (item is null)
             return NotFound();
-
-        if (!CanDelete(item.Status))
-            return Problem(
-                title: "Цей об'єкт не можна видалити в поточному статусі",
-                statusCode: StatusCodes.Status409Conflict);
 
         db.Accommodations.Remove(item);
         await db.SaveChangesAsync();
@@ -128,6 +130,8 @@ public class AccommodationsController(AppDbContext db) : ControllerBase
         db.Accommodations
             .Include(a => a.Amenities)
             .Include(a => a.Tags)
+            .Include(a => a.RoomTypes)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == CurrentUserId);
 
     private static bool NightsAreValid(AccommodationRequest r) =>

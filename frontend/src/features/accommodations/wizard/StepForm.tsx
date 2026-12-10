@@ -1,18 +1,18 @@
 import type { ComponentProps, ReactNode } from "react";
+import { SaveError } from "@/features/accommodations/components/SaveError";
 import { WizardFooter } from "@/features/accommodations/wizard/WizardFooter";
-import { ErrorText } from "@/shared/components/FormField";
 
 type Props = ComponentProps<typeof WizardFooter> & {
   onSubmit: ComponentProps<"form">["onSubmit"];
-  isError: boolean;
+  error: unknown;
   children?: ReactNode;
 };
 
-export function StepForm({ onSubmit, isError, children, ...footer }: Props) {
+export function StepForm({ onSubmit, error, children, ...footer }: Props) {
   return (
     <form onSubmit={onSubmit} className="space-y-3" noValidate>
       {children}
-      {isError && <ErrorText>Could not save. Try again.</ErrorText>}
+      <SaveError error={error} />
       <WizardFooter {...footer} />
     </form>
   );

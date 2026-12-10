@@ -43,9 +43,7 @@ export function AmenitiesStepPage() {
     >
       <p className="text-sm text-gray-600">Selected: {selected.length}</p>
       {showRequired && (
-        <ErrorText>
-          Choose at least one amenity to continue, or save as a draft.
-        </ErrorText>
+        <ErrorText>Choose at least one amenity to continue.</ErrorText>
       )}
       {AMENITY_GROUPS.map((g) => {
         const items = amenities.filter((a) => a.group === g.value);

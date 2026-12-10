@@ -12,7 +12,7 @@ import type { AccommodationRequest } from "@/shared/api/generated/model";
 export function useWizardStep(step: WizardStepPath) {
   const { accommodation } = useOutletContext<WizardContext>();
   const navigate = useNavigate();
-  const { save, isSaving, isError } = useSaveAccommodation(accommodation);
+  const { save, isSaving, error } = useSaveAccommodation(accommodation);
   const { prev, next } = getStepNav(step);
 
   const backTo = prev ? stepPath(accommodation.id, prev) : LIST_PATH;
@@ -25,9 +25,10 @@ export function useWizardStep(step: WizardStepPath) {
     accommodation,
     navigate,
     nextPath,
+    save,
     goNext: (patch: Partial<AccommodationRequest>) => persist(patch, nextPath),
     saveAndExit: (patch: Partial<AccommodationRequest>) =>
       persist(patch, LIST_PATH),
-    status: { backTo, isSaving, isError },
+    status: { backTo, isSaving, error },
   };
 }

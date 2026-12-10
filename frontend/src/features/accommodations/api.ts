@@ -3,8 +3,11 @@ import { toRequest } from "@/features/accommodations/mappers";
 import {
   getGetApiAccommodationsAccommodationIdRoomTypesQueryKey,
   getGetApiAccommodationsIdQueryKey,
+  getGetApiAccommodationsQueryKey,
+  getGetApiListingsQueryKey,
   useDeleteApiAccommodationsAccommodationIdRoomTypesId,
   usePostApiAccommodationsAccommodationIdRoomTypes,
+  usePostApiAccommodationsIdPublish,
   usePutApiAccommodationsAccommodationIdRoomTypesId,
   usePutApiAccommodationsId,
 } from "@/shared/api/generated/endpoints";
@@ -31,7 +34,44 @@ export function useSaveAccommodation(accommodation: AccommodationDto) {
       },
     );
 
-  return { save, isSaving: update.isPending, isError: update.isError };
+  return {
+    save,
+    isSaving: update.isPending,
+    isError: update.isError,
+    error: update.error,
+  };
+}
+
+export function usePublishAccommodation(accommodationId: string) {
+  const queryClient = useQueryClient();
+  const publish = usePostApiAccommodationsIdPublish();
+
+  const run = (onDone: () => void) =>
+    publish.mutate(
+      { id: accommodationId },
+      {
+        onSuccess: async () => {
+          await Promise.all([
+            queryClient.invalidateQueries({
+              queryKey: getGetApiAccommodationsIdQueryKey(accommodationId),
+            }),
+            queryClient.invalidateQueries({
+              queryKey: getGetApiAccommodationsQueryKey(),
+            }),
+            queryClient.invalidateQueries({
+              queryKey: getGetApiListingsQueryKey(),
+            }),
+          ]);
+          onDone();
+        },
+      },
+    );
+
+  return {
+    publish: run,
+    isPublishing: publish.isPending,
+    error: publish.error,
+  };
 }
 
 export function useRoomTypeActions(accommodationId: string) {
@@ -68,6 +108,6 @@ export function useRoomTypeActions(accommodationId: string) {
     saveRoomType,
     deleteRoomType,
     isSaving: create.isPending || update.isPending,
-    isError: create.isError || update.isError || remove.isError,
+    error: create.error ?? update.error ?? remove.error,
   };
 }

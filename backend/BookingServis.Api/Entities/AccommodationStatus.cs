@@ -2,5 +2,6 @@
 
 public enum AccommodationStatus
 {
-    Draft
+    Draft,
+    Published
 }

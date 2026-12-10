@@ -27,21 +27,13 @@ export function TypeStepPage() {
       navigate(reviewPath);
       return;
     }
-    if (
-      layoutChanged &&
-      !window.confirm(
-        "This changes how rooms are set up (one place vs. several room types). Check the Rooms step afterwards. Continue?",
-      )
-    ) {
-      return;
-    }
     save({ type }, () =>
       navigate(
         layoutChanged ? stepPath(accommodation.id, "rooms") : reviewPath,
       ),
     );
   };
-
+  
   return (
     <div>
       <p className="mb-4 text-sm text-gray-600">

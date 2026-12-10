@@ -67,7 +67,7 @@ const makeRulesSchema = (strict: boolean) =>
   z.object({
     checkInFrom: choice("Choose check-in time", strict),
     checkOutUntil: choice("Choose checkout time", strict),
-    quietHoursFrom: choice("Choose quiet hours", strict),
+    quietHoursFrom: z.string(),
     petsAllowed: z.boolean(),
     smokingAllowed: z.boolean(),
     eventsAllowed: z.boolean(),

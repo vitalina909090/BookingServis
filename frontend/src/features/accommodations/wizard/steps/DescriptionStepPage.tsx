@@ -58,9 +58,6 @@ export function DescriptionStepPage() {
         error={errors.description?.message}
         {...register("description")}
       />
-      <p className="text-sm text-gray-600">
-        “Write a draft for me” will be added later.
-      </p>
 
       <fieldset>
         <legend className="mb-1 text-sm">

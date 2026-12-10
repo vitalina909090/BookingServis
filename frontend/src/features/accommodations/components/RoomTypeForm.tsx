@@ -127,9 +127,6 @@ export function RoomTypeForm({
           {...register("monthlyDiscountPercent")}
         />
       </div>
-      <p className="text-sm text-gray-600">
-        The suggested price and the guest total example will be added later.
-      </p>
 
       {actions({ submitDraft })}
     </form>

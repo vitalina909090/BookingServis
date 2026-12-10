@@ -10,4 +10,5 @@ export type AccommodationStatus = typeof AccommodationStatus[keyof typeof Accomm
 
 export const AccommodationStatus = {
   Draft: 'Draft',
+  Published: 'Published',
 } as const;

@@ -58,7 +58,6 @@ export function getMissingSections(
   const rules: string[] = [];
   if (blank(a.checkInFrom)) rules.push("Check-in time");
   if (blank(a.checkOutUntil)) rules.push("Checkout time");
-  if (blank(a.quietHoursFrom)) rules.push("Quiet hours");
   if (a.checkInMethod == null) rules.push("Check-in method");
   add("rules", "House rules", rules);
 

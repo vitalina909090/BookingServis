@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { usePublishAccommodation } from "@/features/accommodations/api";
 import { getMissingSections } from "@/features/accommodations/completeness";
 import { ACCOMMODATION_TYPES } from "@/features/accommodations/constants";
 import { describeRoomType } from "@/features/accommodations/mappers";
@@ -37,11 +38,16 @@ const yesNo = (v: boolean) => (v ? "yes" : "no");
 export function ReviewStepPage() {
   const step = useWizardStep("review");
   const a = step.accommodation;
+  const publishing = usePublishAccommodation(a.id);
   const { data: rooms } = useGetApiAccommodationsAccommodationIdRoomTypes(a.id);
   const [registrationNumber, setRegistrationNumber] = useState(
     a.registrationNumber ?? "",
   );
 
+  const registrationPatch = {
+    registrationNumber: registrationNumber.trim() || null,
+  };
+  const isPublished = a.status === "Published";
   const edit = (target: string) => stepPath(a.id, target);
   const tagNames = (kind: "Surrounding" | "Highlight") =>
     a.tags
@@ -58,17 +64,23 @@ export function ReviewStepPage() {
   return (
     <StepForm
       {...step.status}
-      onSubmit={(e) => e.preventDefault()}
-      onSaveAndExit={() =>
-        step.saveAndExit({
-          registrationNumber: registrationNumber.trim() || null,
-        })
-      }
-      nextLabel="Publish listing"
-      nextDisabled
-      hint="Publishing and moderation will be added later."
+      isSaving={step.status.isSaving || publishing.isPublishing}
+      error={step.status.error ?? publishing.error}
+      onSubmit={(e) => {
+        e.preventDefault();
+        step.save(registrationPatch, () =>
+          publishing.publish(() => step.navigate("/")),
+        );
+      }}
+      onSaveAndExit={() => step.saveAndExit(registrationPatch)}
+      nextLabel={isPublished ? "Save changes" : "Publish listing"}
+      nextDisabled={missing.length > 0}
     >
-      {missing.length > 0 ? (
+      {isPublished ? (
+        <p className="rounded border border-green-300 bg-green-50 p-3 text-sm">
+          This listing is published.
+        </p>
+      ) : missing.length > 0 ? (
         <div
           role="alert"
           className="rounded border border-amber-300 bg-amber-50 p-3 text-sm"

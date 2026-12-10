@@ -1,4 +1,5 @@
 import { Link, Outlet, useNavigate } from "react-router";
+import { LIST_PATH } from "@/features/accommodations/wizard/wizardSteps";
 import { useAuthStore } from "@/features/auth/store";
 
 export function MainLayout() {
@@ -8,10 +9,8 @@ export function MainLayout() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    if (window.confirm("Ви дійсно хочете вийти з облікового запису?")) {
-      logout();
-      navigate("/");
-    }
+    logout();
+    navigate("/");
   };
 
   return (
@@ -26,7 +25,7 @@ export function MainLayout() {
               <>
                 {user?.roles.includes("Owner") && (
                   <Link
-                    to="/owner/accommodations"
+                    to={LIST_PATH}
                     className="text-blue-600 hover:underline"
                   >
                     My listings

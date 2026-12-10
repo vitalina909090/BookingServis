@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRoomTypeActions } from "@/features/accommodations/api";
 import { RoomTypeForm } from "@/features/accommodations/components/RoomTypeForm";
+import { SaveError } from "@/features/accommodations/components/SaveError";
 import { isRoomTypeComplete } from "@/features/accommodations/completeness";
 import { isMultiRoom } from "@/features/accommodations/constants";
 import {
@@ -41,7 +42,7 @@ function SingleRoom({
   existing?: RoomTypeDto;
 }) {
   const { accommodation, navigate, nextPath, status } = step;
-  const { saveRoomType, isSaving, isError } = useRoomTypeActions(
+  const { saveRoomType, isSaving, error } = useRoomTypeActions(
     accommodation.id,
   );
 
@@ -58,7 +59,7 @@ function SingleRoom({
       onDraftSubmit={(values) => persist(values, LIST_PATH)}
       actions={({ submitDraft }) => (
         <>
-          {isError && <ErrorText>Could not save. Try again.</ErrorText>}
+          <SaveError error={error} />
           <WizardFooter
             backTo={status.backTo}
             isSaving={isSaving}
@@ -78,16 +79,15 @@ function MultiRooms({
   roomTypes: RoomTypeDto[];
 }) {
   const { accommodation, navigate, nextPath, status } = step;
-  const { saveRoomType, deleteRoomType, isSaving, isError } =
-    useRoomTypeActions(accommodation.id);
+  const { saveRoomType, deleteRoomType, isSaving, error } = useRoomTypeActions(
+    accommodation.id,
+  );
   const [editing, setEditing] = useState<RoomTypeDto | "new" | null>(null);
   const [nextError, setNextError] = useState<string | null>(null);
 
   const tryNext = () => {
     if (roomTypes.length === 0) {
-      setNextError(
-        "Add at least one room type to continue, or save as a draft.",
-      );
+      setNextError("Add at least one room type to continue.");
       return;
     }
     const incomplete = roomTypes.filter((r) => !isRoomTypeComplete(r));
@@ -128,9 +128,7 @@ function MultiRooms({
             </button>
             <button
               type="button"
-              onClick={() =>
-                window.confirm("Delete this room type?") && deleteRoomType(r.id)
-              }
+              onClick={() => deleteRoomType(r.id)}
               className="text-red-600"
             >
               Delete
@@ -186,7 +184,7 @@ function MultiRooms({
       )}
 
       <div className="mb-2 space-y-1">
-        {isError && <ErrorText>Something went wrong. Try again.</ErrorText>}
+        <SaveError error={error} fallback="Something went wrong. Try again." />
         <ErrorText>{nextError}</ErrorText>
       </div>
 

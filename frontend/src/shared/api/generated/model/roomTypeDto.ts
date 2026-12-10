@@ -9,56 +9,25 @@ export interface RoomTypeDto {
   id: string;
   accommodationId: string;
   name: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  quantity: number | string;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  maxGuests: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  bedrooms: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  beds: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  bathrooms: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  sizeSquareMeters: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
-     */
-  pricePerNight: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
-     */
-  cleaningFee: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  weekendPremiumPercent: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  weeklyDiscountPercent: number | string | null;
-  /**
-     * @nullable
-     * @pattern ^-?(?:0|[1-9]\d*)$
-     */
-  monthlyDiscountPercent: number | string | null;
+  quantity: number;
+  /** @nullable */
+  maxGuests: number | null;
+  /** @nullable */
+  bedrooms: number | null;
+  /** @nullable */
+  beds: number | null;
+  /** @nullable */
+  bathrooms: number | null;
+  /** @nullable */
+  sizeSquareMeters: number | null;
+  /** @nullable */
+  pricePerNight: number | null;
+  /** @nullable */
+  cleaningFee: number | null;
+  /** @nullable */
+  weekendPremiumPercent: number | null;
+  /** @nullable */
+  weeklyDiscountPercent: number | null;
+  /** @nullable */
+  monthlyDiscountPercent: number | null;
 }

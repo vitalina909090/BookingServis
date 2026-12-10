@@ -14,6 +14,7 @@ export * from './amenityGroup';
 export * from './authResponse';
 export * from './cancellationPolicy';
 export * from './checkInMethod';
+export * from './listingDto';
 export * from './loginRequest';
 export * from './problemDetails';
 export * from './registerRequest';

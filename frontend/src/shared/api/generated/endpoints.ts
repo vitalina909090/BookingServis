@@ -28,6 +28,7 @@ import type {
   AccommodationRequest,
   AmenityDto,
   AuthResponse,
+  ListingDto,
   LoginRequest,
   ProblemDetails,
   RegisterRequest,
@@ -77,6 +78,74 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getPostApiAccommodationsIdPublishUrl = (id: string,) => {
+
+
+
+
+  return `/api/accommodations/${id}/publish`
+}
+
+export const postApiAccommodationsIdPublish = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getPostApiAccommodationsIdPublishUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPostApiAccommodationsIdPublishMutationKey = () => ['postApiAccommodationsIdPublish'] as const;
+
+export const getPostApiAccommodationsIdPublishMutationOptions = <TError = ValidationProblemDetails | ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAccommodationsIdPublish>>, TError,PostApiAccommodationsIdPublishMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiAccommodationsIdPublish>>, TError,PostApiAccommodationsIdPublishMutationVariables, TContext> => {
+
+const mutationKey = getPostApiAccommodationsIdPublishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiAccommodationsIdPublish>>, PostApiAccommodationsIdPublishMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  postApiAccommodationsIdPublish(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiAccommodationsIdPublishMutationResult = NonNullable<Awaited<ReturnType<typeof postApiAccommodationsIdPublish>>>
+
+    export type PostApiAccommodationsIdPublishMutationError = ValidationProblemDetails | ProblemDetails
+    export type PostApiAccommodationsIdPublishMutationVariables = {id: string}
+
+    export const usePostApiAccommodationsIdPublish = <TError = ValidationProblemDetails | ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAccommodationsIdPublish>>, TError,PostApiAccommodationsIdPublishMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiAccommodationsIdPublish>>,
+        TError,
+        PostApiAccommodationsIdPublishMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostApiAccommodationsIdPublishMutationOptions(options), queryClient);
+    }
 
 export const getGetApiAccommodationsUrl = () => {
 
@@ -795,6 +864,100 @@ export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>
 
 
 
+export const getGetApiListingsUrl = () => {
+
+
+
+
+  return `/api/listings`
+}
+
+export const getApiListings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListingDto[]> => {
+
+  return apiFetch<ListingDto[]>(getGetApiListingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApiListingsQueryKey = () => {
+    return [
+    `/api/listings`
+    ] as const;
+    }
+
+
+export const getGetApiListingsQueryOptions = <TData = Awaited<ReturnType<typeof getApiListings>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiListingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiListings>>> = ({ signal }) => getApiListings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiListings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiListingsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiListings>>>
+export type GetApiListingsQueryError = unknown
+
+
+export function useGetApiListings<TData = Awaited<ReturnType<typeof getApiListings>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListings>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListings<TData = Awaited<ReturnType<typeof getApiListings>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListings>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListings<TData = Awaited<ReturnType<typeof getApiListings>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListings<TData = Awaited<ReturnType<typeof getApiListings>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListings>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiListingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetApiAccommodationsAccommodationIdRoomTypesUrl = (accommodationId: string,) => {
 
 
@@ -1158,7 +1321,7 @@ export const deleteApiAccommodationsAccommodationIdRoomTypesId = async (accommod
 
 export const getDeleteApiAccommodationsAccommodationIdRoomTypesIdMutationKey = () => ['deleteApiAccommodationsAccommodationIdRoomTypesId'] as const;
 
-export const getDeleteApiAccommodationsAccommodationIdRoomTypesIdMutationOptions = <TError = ProblemDetails,
+export const getDeleteApiAccommodationsAccommodationIdRoomTypesIdMutationOptions = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdRoomTypesId>>, TError,DeleteApiAccommodationsAccommodationIdRoomTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdRoomTypesId>>, TError,DeleteApiAccommodationsAccommodationIdRoomTypesIdMutationVariables, TContext> => {
 
@@ -1187,10 +1350,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteApiAccommodationsAccommodationIdRoomTypesIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdRoomTypesId>>>
 
-    export type DeleteApiAccommodationsAccommodationIdRoomTypesIdMutationError = ProblemDetails
+    export type DeleteApiAccommodationsAccommodationIdRoomTypesIdMutationError = ValidationProblemDetails | ProblemDetails
     export type DeleteApiAccommodationsAccommodationIdRoomTypesIdMutationVariables = {accommodationId: string;id: string}
 
-    export const useDeleteApiAccommodationsAccommodationIdRoomTypesId = <TError = ProblemDetails,
+    export const useDeleteApiAccommodationsAccommodationIdRoomTypesId = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdRoomTypesId>>, TError,DeleteApiAccommodationsAccommodationIdRoomTypesIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdRoomTypesId>>,

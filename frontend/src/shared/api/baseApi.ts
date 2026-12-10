@@ -18,7 +18,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       useAuthStore.getState().logout();
     }
 
-    throw new ApiError(response.status, body.title ?? "Помилка");
+    throw new ApiError(response.status, body.title ?? "Помилка", body.errors);
   }
 
   if (response.status === 204) return undefined as T;

@@ -65,11 +65,20 @@ public class RoomTypesController(AppDbContext db) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RoomTypeDto>> Update(Guid accommodationId, Guid id, RoomTypeRequest request)
     {
-        var item = await FindAsync(accommodationId, id);
-        if (item is null)
+        var accommodation = await FindAccommodationAsync(accommodationId);
+        var item = accommodation?.RoomTypes.FirstOrDefault(r => r.Id == id);
+        if (accommodation is null || item is null)
             return NotFound();
 
         Apply(item, request);
+
+        if (accommodation.Status == AccommodationStatus.Published)
+        {
+            var missing = PublishRules.FindMissing(accommodation, accommodation.RoomTypes);
+            if (missing.Count > 0)
+                return ValidationProblem(PublishRules.ToProblem(missing));
+        }
+
         await db.SaveChangesAsync();
 
         return Ok(ToDto(item));
@@ -77,12 +86,22 @@ public class RoomTypesController(AppDbContext db) : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid accommodationId, Guid id)
     {
-        var item = await FindAsync(accommodationId, id);
-        if (item is null)
+        var accommodation = await FindAccommodationAsync(accommodationId);
+        var item = accommodation?.RoomTypes.FirstOrDefault(r => r.Id == id);
+        if (accommodation is null || item is null)
             return NotFound();
+
+        if (accommodation.Status == AccommodationStatus.Published)
+        {
+            var remaining = accommodation.RoomTypes.Where(r => r.Id != id).ToList();
+            var missing = PublishRules.FindMissing(accommodation, remaining);
+            if (missing.Count > 0)
+                return ValidationProblem(PublishRules.ToProblem(missing));
+        }
 
         db.RoomTypes.Remove(item);
         await db.SaveChangesAsync();
@@ -92,6 +111,13 @@ public class RoomTypesController(AppDbContext db) : ControllerBase
 
     private Task<bool> OwnsAccommodationAsync(Guid accommodationId) =>
         db.Accommodations.AnyAsync(a => a.Id == accommodationId && a.OwnerId == CurrentUserId);
+
+    private Task<Accommodation?> FindAccommodationAsync(Guid accommodationId) =>
+        db.Accommodations
+            .Include(a => a.Amenities)
+            .Include(a => a.RoomTypes)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(a => a.Id == accommodationId && a.OwnerId == CurrentUserId);
 
     private Task<RoomType?> FindAsync(Guid accommodationId, Guid id) =>
         db.RoomTypes.FirstOrDefaultAsync(r =>
