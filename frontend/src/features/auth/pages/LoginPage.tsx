@@ -23,10 +23,10 @@ export function LoginPage() {
 
   return (
     <div className="max-w-md p-6">
-      <h1 className="mb-4 text-xl font-bold">Увійти</h1>
+      <h1 className="mb-4 text-xl font-bold">Log in</h1>
       {login.isError && (
         <p role="alert" className="mb-3 text-sm text-red-500">
-          {getErrorMessage(login.error, "Помилка входу. Спробуйте ще раз.")}
+          {getErrorMessage(login.error, "Login failed. Please try again.")}
         </p>
       )}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
@@ -38,7 +38,7 @@ export function LoginPage() {
           {...register("email")}
         />
         <FormField
-          label="Пароль *"
+          label="Password *"
           type="password"
           autoComplete="current-password"
           error={errors.password?.message}
@@ -49,13 +49,13 @@ export function LoginPage() {
           disabled={login.isPending}
           className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
         >
-          {login.isPending ? "Входимо..." : "Увійти"}
+          {login.isPending ? "Logging in..." : "Log in"}
         </button>
       </form>
       <p className="mt-4 text-sm">
-        Немає облікового запису?{" "}
+        Don’t have an account?{" "}
         <Link to="/register" className="text-blue-600">
-          Зареєструватися
+          Register
         </Link>
       </p>
     </div>

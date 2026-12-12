@@ -23,10 +23,10 @@ const SHOWN_STATUSES = new Set([401, 409, 429]);
 
 export function getErrorMessage(error: unknown, fallback: string): string {
   if (!(error instanceof ApiError)) {
-    return "Не вдалося виконати запит. Перевірте з’єднання та спробуйте ще раз";
+    return "Failed to complete the request. Check your connection and try again";
   }
   if (error.status >= 500) {
-    return "На сервері сталася помилка. Спробуйте пізніше";
+    return "A server error occurred. Please try again later";
   }
   if (SHOWN_STATUSES.has(error.status) && error.message) {
     return error.message;

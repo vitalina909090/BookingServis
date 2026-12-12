@@ -23,7 +23,7 @@ public class ApiExceptionHandler : IExceptionHandler
                 Status = StatusCodes.Status404NotFound,
                 Title = "Not found"
             },
-            _ => null // всё остальное остаётся честной ошибкой 500
+            _ => null
         };
 
         if (problem is null)

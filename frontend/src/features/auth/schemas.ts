@@ -2,47 +2,47 @@ import { z } from "zod";
 
 export const loginSchema = z.object({
   email: z
-    .string("Введіть email")
+    .string("Enter email")
     .trim()
-    .min(1, "Введіть email")
-    .pipe(z.email("Введіть коректний email")),
-  password: z.string("Введіть пароль").min(1, "Введіть пароль"),
+    .min(1, "Enter email")
+    .pipe(z.email("Enter a valid email")),
+  password: z.string("Enter password").min(1, "Enter password"),
 });
 
 export const registerSchema = z.object({
   firstName: z
-    .string("Введіть ім’я")
+    .string("Enter first name")
     .trim()
-    .min(1, "Введіть ім’я")
-    .min(2, "Ім’я занадто коротке (мін. 2 символи)")
-    .max(100, "Ім’я занадто довге (макс. 100 символів)"),
+    .min(1, "Enter first name")
+    .min(2, "First name is too short (min. 2 characters)")
+    .max(100, "First name is too long (max. 100 characters)"),
   lastName: z
-    .string("Введіть прізвище")
+    .string("Enter last name")
     .trim()
-    .min(1, "Введіть прізвище")
-    .min(2, "Прізвище занадто коротке (мін. 2 символи)")
-    .max(100, "Прізвище занадто довге (макс. 100 символів)"),
+    .min(1, "Enter last name")
+    .min(2, "Last name is too short (min. 2 characters)")
+    .max(100, "Last name is too long (max. 100 characters)"),
   email: z
-    .string("Введіть email")
+    .string("Enter email")
     .trim()
-    .min(1, "Введіть email")
-    .max(256, "Email занадто довгий (макс. 256 символів)")
-    .pipe(z.email("Введіть коректний email")),
+    .min(1, "Enter email")
+    .max(256, "Email is too long (max. 256 characters)")
+    .pipe(z.email("Enter a valid email")),
   phoneNumber: z
     .string()
-    .max(32, "Телефон занадто довгий (макс. 32 символи)")
+    .max(32, "Phone number is too long (max. 32 characters)")
     .optional(),
   password: z
-    .string("Введіть пароль")
-    .min(1, "Введіть пароль")
-    .min(8, "Пароль занадто короткий (мін. 8 символів)")
-    .max(128, "Пароль занадто довгий (макс. 128 символів)")
-    .regex(/[a-z]/, "Пароль має містити хоча б одну маленьку латинську літеру")
-    .regex(/[A-Z]/, "Пароль має містити хоча б одну велику латинську літеру")
-    .regex(/\d/, "Пароль має містити хоча б одну цифру")
+    .string("Enter password")
+    .min(1, "Enter password")
+    .min(8, "Password is too short (min. 8 characters)")
+    .max(128, "Password is too long (max. 128 characters)")
+    .regex(/[a-z]/, "Password must contain at least one lowercase Latin letter")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase Latin letter")
+    .regex(/\d/, "Password must contain at least one digit")
     .regex(
       /[^\p{L}\p{N}]/u,
-      "Пароль має містити хоча б один спеціальний символ",
+      "Password must contain at least one special character",
   ),
   asOwner: z.boolean(),
 });

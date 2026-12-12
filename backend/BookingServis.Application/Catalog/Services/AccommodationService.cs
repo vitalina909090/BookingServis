@@ -99,12 +99,11 @@ public class AccommodationService(IAppDbContext db) : IAccommodationService
         await db.SaveChangesAsync(ct);
     }
 
-    // Общая проверка для Create и Update
     private async Task<(List<Amenity> Amenities, List<Tag> Tags)> ValidateAsync(
         AccommodationRequest request, CancellationToken ct)
     {
         if (!NightsAreValid(request))
-            throw new BusinessRuleException("Мінімум ночей не може бути більшим за максимум");
+            throw new BusinessRuleException("Minimum nights cannot be greater than maximum nights");
 
         var amenities = await LoadAmenitiesAsync(request.AmenityIds, ct)
             ?? throw new BusinessRuleException("Some selected amenities do not exist");

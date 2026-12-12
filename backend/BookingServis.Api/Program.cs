@@ -21,7 +21,6 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(o => ConfigureJson(o.SerializerOptions));
 builder.Services.AddOpenApi();
 
-// Errors: бизнес-исключения -> 400/404, остальное -> 500
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 

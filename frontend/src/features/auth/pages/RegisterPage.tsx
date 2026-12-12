@@ -30,25 +30,25 @@ export function RegisterPage() {
 
   return (
     <div className="max-w-md p-6">
-      <h1 className="mb-4 text-xl font-bold">Реєстрація</h1>
+      <h1 className="mb-4 text-xl font-bold">Registration</h1>
       {registerUser.isError && (
         <p role="alert" className="mb-3 text-sm text-red-500">
           {getErrorMessage(
             registerUser.error,
-            "Помилка реєстрації. Спробуйте ще раз.",
+            "Registration failed. Please try again.",
           )}
         </p>
       )}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
         <div className="grid grid-cols-2 gap-4">
           <FormField
-            label="Ім’я *"
+            label="First name *"
             autoComplete="given-name"
             error={errors.firstName?.message}
             {...register("firstName")}
           />
           <FormField
-            label="Прізвище *"
+            label="Last name *"
             autoComplete="family-name"
             error={errors.lastName?.message}
             {...register("lastName")}
@@ -62,35 +62,35 @@ export function RegisterPage() {
           {...register("email")}
         />
         <FormField
-          label="Телефон (необов’язково)"
+          label="Phone (optional)"
           type="tel"
           autoComplete="tel"
           error={errors.phoneNumber?.message}
           {...register("phoneNumber")}
         />
         <FormField
-          label="Пароль *"
+          label="Password *"
           type="password"
           autoComplete="new-password"
           error={errors.password?.message}
           {...register("password")}
         />
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register("asOwner")} />Я власник житла
-          (хочу розміщувати оголошення)
+          <input type="checkbox" {...register("asOwner")} />I am a property owner
+          (I want to post listings)
         </label>
         <button
           type="submit"
           disabled={registerUser.isPending}
           className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
         >
-          {registerUser.isPending ? "Створюємо..." : "Зареєструватися"}
+          {registerUser.isPending ? "Creating..." : "Register"}
         </button>
       </form>
       <p className="mt-4 text-sm">
-        Вже є обліковий запис?{" "}
+        Already have an account?{" "}
         <Link to="/login" className="text-blue-600">
-          Увійти
+          Log in
         </Link>
       </p>
     </div>

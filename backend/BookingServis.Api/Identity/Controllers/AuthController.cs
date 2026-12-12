@@ -23,10 +23,10 @@ public class AuthController(IIdentityService identity) : ControllerBase
         {
             RegisterStatus.Success => StatusCode(StatusCodes.Status201Created, result.Auth),
             RegisterStatus.EmailTaken => Problem(
-                title: "Користувач з таким email вже існує",
+                title: "A user with this email already exists",
                 statusCode: StatusCodes.Status409Conflict),
             RegisterStatus.Rejected => Problem(
-                title: "Не вдалося зареєструватися",
+                title: "Registration failed",
                 statusCode: StatusCodes.Status400BadRequest),
             _ => Problem(statusCode: StatusCodes.Status500InternalServerError)
         };
@@ -44,10 +44,10 @@ public class AuthController(IIdentityService identity) : ControllerBase
         {
             LoginStatus.Success => Ok(result.Auth),
             LoginStatus.LockedOut => Problem(
-                title: "Забагато невдалих спроб. Спробуйте пізніше",
+                title: "Too many failed attempts. Please try again later",
                 statusCode: StatusCodes.Status429TooManyRequests),
             _ => Problem(
-                title: "Невірний email або пароль",
+                title: "Invalid email or password",
                 statusCode: StatusCodes.Status401Unauthorized)
         };
     }

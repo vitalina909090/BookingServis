@@ -6,8 +6,8 @@ public enum RegisterStatus
 {
     Success,
     EmailTaken,
-    Rejected,   // пароль или данные не прошли проверку
-    Failed      // не удалось назначить роль, пользователь откатан
+    Rejected,
+    Failed
 }
 
 public enum LoginStatus
