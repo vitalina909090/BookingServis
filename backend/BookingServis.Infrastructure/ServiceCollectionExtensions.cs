@@ -34,6 +34,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IHostReader, HostReader>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddHttpContextAccessor();
 

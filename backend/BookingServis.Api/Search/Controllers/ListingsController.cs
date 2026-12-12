@@ -1,5 +1,7 @@
+using BookingServis.Application.Abstractions.Identity;
 using BookingServis.Application.Abstractions.Persistence;
 using BookingServis.Application.Catalog;
+using BookingServis.Application.Common;
 using BookingServis.Application.Search;
 using BookingServis.Domain.Catalog;
 using Microsoft.AspNetCore.Authorization;
@@ -12,23 +14,71 @@ namespace BookingServis.Api.Search;
 [Route("api/listings")]
 [Produces("application/json")]
 [AllowAnonymous]
-public class ListingsController(IAppDbContext db) : ControllerBase
+public class ListingsController(IAppDbContext db, IHostReader hosts) : ControllerBase
 {
+    private const int MaxTake = 50;
+
     [HttpGet]
     [ProducesResponseType<List<ListingDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<ListingDto>>> GetAll(CancellationToken ct)
+    public async Task<ActionResult<List<ListingDto>>> GetAll([FromQuery] int? take, CancellationToken ct)
     {
-        var items = await db.Accommodations
-            .Where(a => a.Status == AccommodationStatus.Published)
+        IQueryable<Accommodation> query = Published()
             .Include(a => a.Amenities)
             .Include(a => a.Tags)
             .Include(a => a.RoomTypes)
             .AsSplitQuery()
-            .OrderByDescending(a => a.CreatedAt)
-            .ToListAsync(ct);
+            .OrderByDescending(a => a.CreatedAt);
+
+        if (take is > 0)
+            query = query.Take(Math.Min(take.Value, MaxTake));
+
+        var items = await query.ToListAsync(ct);
 
         return Ok(items.Select(ToDto).ToList());
     }
+
+    [HttpGet("stats")]
+    [ProducesResponseType<ListingStatsDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ListingStatsDto>> GetStats(CancellationToken ct)
+    {
+        var total = await Published().CountAsync(ct);
+
+        var countries = await Published()
+            .Where(a => a.Country != null)
+            .Select(a => a.Country!.ToLower())
+            .Distinct()
+            .CountAsync(ct);
+
+        var byType = await Published()
+            .Where(a => a.Type != null)
+            .GroupBy(a => a.Type!.Value)
+            .Select(g => new TypeCountDto(g.Key, g.Count()))
+            .ToListAsync(ct);
+
+        return Ok(new ListingStatsDto(total, countries, byType));
+    }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<ListingDetailDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ListingDetailDto>> GetById(Guid id, CancellationToken ct)
+    {
+        var item = await Published()
+            .Include(a => a.Amenities)
+            .Include(a => a.Tags)
+            .Include(a => a.RoomTypes)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(a => a.Id == id, ct)
+            ?? throw new NotFoundException();
+
+        var host = await hosts.GetAsync(item.OwnerId, ct)
+            ?? throw new NotFoundException();
+
+        return Ok(new ListingDetailDto(ToDto(item), host, ReviewsDto.Empty));
+    }
+
+    private IQueryable<Accommodation> Published() =>
+        db.Accommodations.Where(a => a.Status == AccommodationStatus.Published);
 
     private static ListingDto ToDto(Accommodation a) => new(
         a.Id, a.Type, a.Title, a.Description, a.Country, a.City,
@@ -51,5 +101,6 @@ public class ListingsController(IAppDbContext db) : ControllerBase
                 r.MaxGuests, r.Bedrooms, r.Beds, r.Bathrooms, r.SizeSquareMeters,
                 r.PricePerNight, r.CleaningFee,
                 r.WeekendPremiumPercent, r.WeeklyDiscountPercent, r.MonthlyDiscountPercent))
-            .ToList());
+            .ToList(),
+        a.CheckInMethod);
 }

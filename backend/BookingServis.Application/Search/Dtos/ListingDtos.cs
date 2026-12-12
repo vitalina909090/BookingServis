@@ -24,5 +24,28 @@ public record ListingDto(
     CancellationPolicy? CancellationPolicy,
     List<AmenityDto> Amenities,
     List<TagDto> Tags,
-    List<RoomTypeDto> RoomTypes
+    List<RoomTypeDto> RoomTypes,
+    CheckInMethod? CheckInMethod
 );
+
+public record TypeCountDto(AccommodationType Type, int Count);
+
+public record ListingStatsDto(int Total, int Countries, List<TypeCountDto> ByType);
+
+public record HostDto(string Name, int ListingsCount, DateTime MemberSince);
+
+public record ReviewDto(
+    Guid Id,
+    string AuthorName,
+    int Rating,
+    string Text,
+    DateTime CreatedAt,
+    string? OwnerReply
+);
+
+public record ReviewsDto(int Count, double? Average, List<ReviewDto> Items)
+{
+    public static ReviewsDto Empty => new(0, null, []);
+}
+
+public record ListingDetailDto(ListingDto Listing, HostDto Host, ReviewsDto Reviews);

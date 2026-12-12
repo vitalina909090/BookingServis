@@ -7,6 +7,7 @@
 import type { AccommodationType } from './accommodationType';
 import type { AmenityDto } from './amenityDto';
 import type { CancellationPolicy } from './cancellationPolicy';
+import type { CheckInMethod } from './checkInMethod';
 import type { RoomTypeDto } from './roomTypeDto';
 import type { TagDto } from './tagDto';
 
@@ -44,4 +45,5 @@ export interface ListingDto {
   amenities: AmenityDto[];
   tags: TagDto[];
   roomTypes: RoomTypeDto[];
+  checkInMethod: null | CheckInMethod;
 }
