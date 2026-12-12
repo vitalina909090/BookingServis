@@ -1,1 +1,88 @@
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/unbounded";
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Onest Variable", "Manrope Variable", ui-sans-serif, sans-serif;
+  --font-brand: "Unbounded Variable", "Onest Variable", sans-serif;
+
+  --color-page: #1a1917;
+  --color-footer: #1f1e1d;
+  --color-surface: #211f1c;
+  --color-surface-2: #24221f;
+  --color-line: #34312d;
+  --color-line-soft: #3a342e;
+
+  --color-ink: #f2efe8;
+  --color-ink-muted: #a9a59c;
+  --color-ink-subtle: #b3ada3;
+  --color-white: #ffffff;
+
+  --color-accent: #d97757;
+  --color-accent-deep: #b9532f;
+  --color-accent-section: #c15f3c;
+  --color-wash: #3b261d;
+  --color-hover: #ff860c;
+  --color-gold: #e8a33d;
+  --color-plus-from: #f2d060;
+  --color-plus-to: #c9892f;
+
+  --color-cat-sea: #6f8f88;
+  --color-cat-mountains: #7a6a58;
+  --color-cat-forest: #5f7a61;
+  --color-cat-lakes: #8e9b78;
+  --color-ok: #6a9a52;
+
+  --radius-control: 0.7rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.3rem;
+  --radius-form: 1.5rem;
+  --radius-gallery: 1.4rem;
+
+  --shadow-card: 0 0.125rem 0.75rem rgb(0 0 0 / 0.25);
+  --shadow-cta: 0 0.06rem 0.875rem rgb(90 35 15 / 0.45);
+  --shadow-panel: 0 1.4rem 4.25rem rgb(31 30 29 / 0.22);
+
+  --container-page: 80rem;
+  --spacing-gutter: 3.6rem;
+  --text-wordmark: 15rem;
+}
+
+@layer base {
+  html {
+    font-size: clamp(14px, calc(100vw / 90), 24px);
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .bg-accent-gradient {
+    background-image: linear-gradient(180deg, var(--color-accent), var(--color-accent-deep));
+  }
+  .bg-plus-gradient {
+    background-image: linear-gradient(180deg, var(--color-plus-from), var(--color-plus-to));
+  }
+  .page-container {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+}
