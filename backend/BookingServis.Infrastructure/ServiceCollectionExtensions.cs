@@ -1,8 +1,10 @@
 using BookingServis.Application.Abstractions.Identity;
 using BookingServis.Application.Abstractions.Persistence;
+using BookingServis.Application.Abstractions.Storage;
 using BookingServis.Application.Catalog;
 using BookingServis.Infrastructure.Identity;
 using BookingServis.Infrastructure.Persistence;
+using BookingServis.Infrastructure.Storage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -31,15 +33,18 @@ public static class ServiceCollectionExtensions
         .AddSignInManager();
 
         services.Configure<JwtOptions>(config.GetSection(JwtOptions.SectionName));
+        services.Configure<CloudinaryOptions>(config.GetSection(CloudinaryOptions.SectionName));
 
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IHostReader, HostReader>();
+        services.AddScoped<IPhotoStorage, CloudinaryPhotoStorage>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddHttpContextAccessor();
 
         services.AddScoped<IAccommodationService, AccommodationService>();
         services.AddScoped<IRoomTypeService, RoomTypeService>();
+        services.AddScoped<IPhotoService, PhotoService>();
 
         return services;
     }

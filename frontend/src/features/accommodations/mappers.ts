@@ -13,7 +13,7 @@ export function toRequest(
   dto: AccommodationDto,
   patch: Partial<AccommodationRequest> = {},
 ): AccommodationRequest {
-  const { id, status, createdAt, amenities, tags, ...fields } = dto;
+  const { id, status, createdAt, amenities, tags, photos, ...fields } = dto;
 
   return {
     ...fields,

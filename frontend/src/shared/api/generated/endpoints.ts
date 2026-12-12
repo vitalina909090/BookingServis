@@ -33,8 +33,11 @@ import type {
   ListingDto,
   ListingStatsDto,
   LoginRequest,
+  PhotoDto,
+  PostApiAccommodationsAccommodationIdPhotosBody,
   ProblemDetails,
   RegisterRequest,
+  ReorderPhotosRequest,
   RoomTypeDto,
   RoomTypeRequest,
   TagDto,
@@ -1155,6 +1158,233 @@ export function useGetApiAmenities<TData = Awaited<ReturnType<typeof getApiAmeni
 
 
 
+
+export const getPostApiAccommodationsAccommodationIdPhotosUrl = (accommodationId: string,) => {
+
+
+
+
+  return `/api/accommodations/${accommodationId}/photos`
+}
+
+export const postApiAccommodationsAccommodationIdPhotos = async (accommodationId: string,
+    postApiAccommodationsAccommodationIdPhotosBody: PostApiAccommodationsAccommodationIdPhotosBody, options?: Parameters<typeof apiFetch>[1]): Promise<PhotoDto> => {
+    const formUrlEncoded = new URLSearchParams();
+if(postApiAccommodationsAccommodationIdPhotosBody.ContentType !== undefined) {
+ formUrlEncoded.append(`ContentType`, postApiAccommodationsAccommodationIdPhotosBody.ContentType);
+ }
+if(postApiAccommodationsAccommodationIdPhotosBody.ContentDisposition !== undefined) {
+ formUrlEncoded.append(`ContentDisposition`, postApiAccommodationsAccommodationIdPhotosBody.ContentDisposition);
+ }
+if(postApiAccommodationsAccommodationIdPhotosBody.Headers !== undefined) {
+ formUrlEncoded.append(`Headers`, JSON.stringify(postApiAccommodationsAccommodationIdPhotosBody.Headers));
+ }
+if(postApiAccommodationsAccommodationIdPhotosBody.Length !== undefined) {
+ formUrlEncoded.append(`Length`, postApiAccommodationsAccommodationIdPhotosBody.Length.toString())
+ }
+if(postApiAccommodationsAccommodationIdPhotosBody.Name !== undefined) {
+ formUrlEncoded.append(`Name`, postApiAccommodationsAccommodationIdPhotosBody.Name);
+ }
+if(postApiAccommodationsAccommodationIdPhotosBody.FileName !== undefined) {
+ formUrlEncoded.append(`FileName`, postApiAccommodationsAccommodationIdPhotosBody.FileName);
+ }
+
+  return apiFetch<PhotoDto>(getPostApiAccommodationsAccommodationIdPhotosUrl(accommodationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' }, options?.headers),
+    body: formUrlEncoded
+  }
+);}
+
+
+
+
+
+export const getPostApiAccommodationsAccommodationIdPhotosMutationKey = () => ['postApiAccommodationsAccommodationIdPhotos'] as const;
+
+export const getPostApiAccommodationsAccommodationIdPhotosMutationOptions = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAccommodationsAccommodationIdPhotos>>, TError,PostApiAccommodationsAccommodationIdPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiAccommodationsAccommodationIdPhotos>>, TError,PostApiAccommodationsAccommodationIdPhotosMutationVariables, TContext> => {
+
+const mutationKey = getPostApiAccommodationsAccommodationIdPhotosMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiAccommodationsAccommodationIdPhotos>>, PostApiAccommodationsAccommodationIdPhotosMutationVariables> = (props) => {
+          const {accommodationId,data} = props ?? {};
+
+          return  postApiAccommodationsAccommodationIdPhotos(accommodationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiAccommodationsAccommodationIdPhotosMutationResult = NonNullable<Awaited<ReturnType<typeof postApiAccommodationsAccommodationIdPhotos>>>
+    export type PostApiAccommodationsAccommodationIdPhotosMutationBody = PostApiAccommodationsAccommodationIdPhotosBody
+    export type PostApiAccommodationsAccommodationIdPhotosMutationError = ProblemDetails
+    export type PostApiAccommodationsAccommodationIdPhotosMutationVariables = {accommodationId: string;data: PostApiAccommodationsAccommodationIdPhotosBody}
+
+    export const usePostApiAccommodationsAccommodationIdPhotos = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAccommodationsAccommodationIdPhotos>>, TError,PostApiAccommodationsAccommodationIdPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiAccommodationsAccommodationIdPhotos>>,
+        TError,
+        PostApiAccommodationsAccommodationIdPhotosMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostApiAccommodationsAccommodationIdPhotosMutationOptions(options), queryClient);
+    }
+
+export const getDeleteApiAccommodationsAccommodationIdPhotosPhotoIdUrl = (accommodationId: string,
+    photoId: string,) => {
+
+
+
+
+  return `/api/accommodations/${accommodationId}/photos/${photoId}`
+}
+
+export const deleteApiAccommodationsAccommodationIdPhotosPhotoId = async (accommodationId: string,
+    photoId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getDeleteApiAccommodationsAccommodationIdPhotosPhotoIdUrl(accommodationId,photoId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationKey = () => ['deleteApiAccommodationsAccommodationIdPhotosPhotoId'] as const;
+
+export const getDeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationOptions = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdPhotosPhotoId>>, TError,DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdPhotosPhotoId>>, TError,DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationVariables, TContext> => {
+
+const mutationKey = getDeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdPhotosPhotoId>>, DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationVariables> = (props) => {
+          const {accommodationId,photoId} = props ?? {};
+
+          return  deleteApiAccommodationsAccommodationIdPhotosPhotoId(accommodationId,photoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdPhotosPhotoId>>>
+
+    export type DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationError = ProblemDetails
+    export type DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationVariables = {accommodationId: string;photoId: string}
+
+    export const useDeleteApiAccommodationsAccommodationIdPhotosPhotoId = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdPhotosPhotoId>>, TError,DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteApiAccommodationsAccommodationIdPhotosPhotoId>>,
+        TError,
+        DeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteApiAccommodationsAccommodationIdPhotosPhotoIdMutationOptions(options), queryClient);
+    }
+
+export const getPutApiAccommodationsAccommodationIdPhotosOrderUrl = (accommodationId: string,) => {
+
+
+
+
+  return `/api/accommodations/${accommodationId}/photos/order`
+}
+
+export const putApiAccommodationsAccommodationIdPhotosOrder = async (accommodationId: string,
+    reorderPhotosRequest: ReorderPhotosRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getPutApiAccommodationsAccommodationIdPhotosOrderUrl(accommodationId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reorderPhotosRequest)
+  }
+);}
+
+
+
+
+
+export const getPutApiAccommodationsAccommodationIdPhotosOrderMutationKey = () => ['putApiAccommodationsAccommodationIdPhotosOrder'] as const;
+
+export const getPutApiAccommodationsAccommodationIdPhotosOrderMutationOptions = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiAccommodationsAccommodationIdPhotosOrder>>, TError,PutApiAccommodationsAccommodationIdPhotosOrderMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiAccommodationsAccommodationIdPhotosOrder>>, TError,PutApiAccommodationsAccommodationIdPhotosOrderMutationVariables, TContext> => {
+
+const mutationKey = getPutApiAccommodationsAccommodationIdPhotosOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiAccommodationsAccommodationIdPhotosOrder>>, PutApiAccommodationsAccommodationIdPhotosOrderMutationVariables> = (props) => {
+          const {accommodationId,data} = props ?? {};
+
+          return  putApiAccommodationsAccommodationIdPhotosOrder(accommodationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiAccommodationsAccommodationIdPhotosOrderMutationResult = NonNullable<Awaited<ReturnType<typeof putApiAccommodationsAccommodationIdPhotosOrder>>>
+    export type PutApiAccommodationsAccommodationIdPhotosOrderMutationBody = ReorderPhotosRequest
+    export type PutApiAccommodationsAccommodationIdPhotosOrderMutationError = ProblemDetails
+    export type PutApiAccommodationsAccommodationIdPhotosOrderMutationVariables = {accommodationId: string;data: ReorderPhotosRequest}
+
+    export const usePutApiAccommodationsAccommodationIdPhotosOrder = <TError = ProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiAccommodationsAccommodationIdPhotosOrder>>, TError,PutApiAccommodationsAccommodationIdPhotosOrderMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiAccommodationsAccommodationIdPhotosOrder>>,
+        TError,
+        PutApiAccommodationsAccommodationIdPhotosOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutApiAccommodationsAccommodationIdPhotosOrderMutationOptions(options), queryClient);
+    }
 
 export const getGetApiAccommodationsAccommodationIdRoomTypesUrl = (accommodationId: string,) => {
 

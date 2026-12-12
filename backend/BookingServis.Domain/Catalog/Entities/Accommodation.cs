@@ -9,7 +9,7 @@ public class Accommodation
     public Guid OwnerId { get; set; }
 
     public AccommodationStatus Status { get; set; } = AccommodationStatus.Draft;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; }
 
     public AccommodationType? Type { get; set; }
 
@@ -39,7 +39,8 @@ public class Accommodation
     public CancellationPolicy? CancellationPolicy { get; set; }
 
     [MaxLength(100)] public string? RegistrationNumber { get; set; }
-    public List<Amenity> Amenities { get; set; } = [];
-    public List<Tag> Tags { get; set; } = [];
-    public List<RoomType> RoomTypes { get; set; } = [];
+    public List<Amenity> Amenities { get; set; } = new List<Amenity>();
+    public List<Tag> Tags { get; set; } = new List<Tag>();
+    public List<RoomType> RoomTypes { get; set; } = new List<RoomType>();
+    public List<AccommodationPhoto> Photos { get; set; } = new List<AccommodationPhoto>();
 }

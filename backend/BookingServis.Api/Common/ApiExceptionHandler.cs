@@ -10,24 +10,40 @@ public class ApiExceptionHandler : IExceptionHandler
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        ProblemDetails? problem = exception switch
+        ProblemDetails problem;
+
+        if (exception is PublishValidationException publishError)
         {
-            PublishValidationException e => e.Missing.ToProblem(),
-            BusinessRuleException e => new ProblemDetails
+            problem = publishError.Missing.ToProblem();
+        }
+        else if (exception is BusinessRuleException)
+        {
+            problem = new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest,
-                Title = e.Message
-            },
-            NotFoundException => new ProblemDetails
+                Title = exception.Message
+            };
+        }
+        else if (exception is NotFoundException)
+        {
+            problem = new ProblemDetails
             {
                 Status = StatusCodes.Status404NotFound,
                 Title = "Not found"
-            },
-            _ => null
-        };
-
-        if (problem is null)
+            };
+        }
+        else if (exception is UnauthorizedAccessException)
+        {
+            problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Unauthorized"
+            };
+        }
+        else
+        {
             return false;
+        }
 
         httpContext.Response.StatusCode = problem.Status ?? StatusCodes.Status400BadRequest;
         await httpContext.Response.WriteAsJsonAsync(

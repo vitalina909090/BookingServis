@@ -1,27 +1,30 @@
 using BookingServis.Application.Abstractions.Persistence;
+using BookingServis.Application.Abstractions.Storage;
 using BookingServis.Application.Common;
 using BookingServis.Domain.Catalog;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookingServis.Application.Catalog;
 
-public class AccommodationService(IAppDbContext db) : IAccommodationService
+public class AccommodationService(IAppDbContext db, IPhotoStorage storage) : IAccommodationService
 {
     private const int MaxHighlights = 2;
 
     public async Task<AccommodationDto> CreateAsync(Guid ownerId, AccommodationRequest request, CancellationToken ct)
     {
-        var (amenities, tags) = await ValidateAsync(request, ct);
+        var item = new Accommodation
+        {
+            Id = Guid.NewGuid(),
+            OwnerId = ownerId,
+            CreatedAt = DateTime.UtcNow
+        };
 
-        var item = new Accommodation { Id = Guid.NewGuid(), OwnerId = ownerId };
-        Apply(item, request);
-        item.Amenities = amenities;
-        item.Tags = tags;
+        await FillAsync(item, request, ct);
 
         db.Accommodations.Add(item);
         await db.SaveChangesAsync(ct);
 
-        return ToDto(item);
+        return item.ToDto();
     }
 
     public async Task<AccommodationDto?> UpdateAsync(Guid ownerId, Guid id, AccommodationRequest request, CancellationToken ct)
@@ -30,11 +33,7 @@ public class AccommodationService(IAppDbContext db) : IAccommodationService
         if (item is null)
             return null;
 
-        var (amenities, tags) = await ValidateAsync(request, ct);
-
-        Apply(item, request);
-        item.Amenities = amenities;
-        item.Tags = tags;
+        await FillAsync(item, request, ct);
 
         if (item.Status == AccommodationStatus.Published)
         {
@@ -45,7 +44,7 @@ public class AccommodationService(IAppDbContext db) : IAccommodationService
 
         await db.SaveChangesAsync(ct);
 
-        return ToDto(item);
+        return item.ToDto();
     }
 
     public async Task<bool> DeleteAsync(Guid ownerId, Guid id, CancellationToken ct)
@@ -57,8 +56,13 @@ public class AccommodationService(IAppDbContext db) : IAccommodationService
         if (item.Status != AccommodationStatus.Draft)
             throw new BusinessRuleException("Only draft listings can be deleted");
 
+        var publicIds = item.Photos.Select(p => p.PublicId).ToList();
+
         db.Accommodations.Remove(item);
         await db.SaveChangesAsync(ct);
+
+        foreach (var publicId in publicIds)
+            await storage.DeleteAsync(publicId, ct);
 
         return true;
     }
@@ -69,17 +73,22 @@ public class AccommodationService(IAppDbContext db) : IAccommodationService
             .AsNoTracking()
             .Include(a => a.Amenities)
             .Include(a => a.Tags)
+            .Include(a => a.Photos)
+            .AsSplitQuery()
             .Where(a => a.OwnerId == ownerId)
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync(ct);
 
-        return items.Select(ToDto).ToList();
+        return items.Select(a => a.ToDto()).ToList();
     }
 
     public async Task<AccommodationDto?> GetByIdAsync(Guid ownerId, Guid id, CancellationToken ct)
     {
         var item = await FindMineAsync(ownerId, id, ct);
-        return item is null ? null : ToDto(item);
+        if (item is null)
+            return null;
+
+        return item.ToDto();
     }
 
     public async Task PublishAsync(Guid ownerId, Guid id, CancellationToken ct)
@@ -87,9 +96,12 @@ public class AccommodationService(IAppDbContext db) : IAccommodationService
         var item = await db.Accommodations
             .Include(a => a.Amenities)
             .Include(a => a.RoomTypes)
+            .Include(a => a.Photos)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == ownerId, ct)
-            ?? throw new NotFoundException();
+            .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == ownerId, ct);
+
+        if (item is null)
+            throw new NotFoundException();
 
         var missing = PublishRules.FindMissing(item, item.RoomTypes);
         if (missing.Count > 0)
@@ -99,106 +111,65 @@ public class AccommodationService(IAppDbContext db) : IAccommodationService
         await db.SaveChangesAsync(ct);
     }
 
-    private async Task<(List<Amenity> Amenities, List<Tag> Tags)> ValidateAsync(
-        AccommodationRequest request, CancellationToken ct)
+    private async Task FillAsync(Accommodation item, AccommodationRequest request, CancellationToken ct)
     {
-        if (!NightsAreValid(request))
+        if (request.MinNights > request.MaxNights)
             throw new BusinessRuleException("Minimum nights cannot be greater than maximum nights");
 
-        var amenities = await LoadAmenitiesAsync(request.AmenityIds, ct)
-            ?? throw new BusinessRuleException("Some selected amenities do not exist");
+        var amenities = await FindAmenitiesAsync(request.AmenityIds, ct);
+        var tags = await FindTagsAsync(request.TagIds, ct);
 
-        var tags = await LoadTagsAsync(request.TagIds, ct)
-            ?? throw new BusinessRuleException("Some selected tags do not exist");
-
-        if (!HighlightsWithinLimit(tags))
+        var highlights = tags.Count(t => t.Kind == TagKind.Highlight);
+        if (highlights > MaxHighlights)
             throw new BusinessRuleException("You can choose up to 2 highlights");
 
-        return (amenities, tags);
+        item.CopyFrom(request);
+        item.Amenities = amenities;
+        item.Tags = tags;
     }
 
-    private static bool NightsAreValid(AccommodationRequest r) =>
-        r.MinNights is null || r.MaxNights is null || r.MinNights <= r.MaxNights;
-
-    private async Task<List<Amenity>?> LoadAmenitiesAsync(List<Guid>? ids, CancellationToken ct)
+    private async Task<List<Amenity>> FindAmenitiesAsync(List<Guid>? ids, CancellationToken ct)
     {
-        var distinct = ids?.Distinct().ToList() ?? [];
-        if (distinct.Count == 0)
-            return [];
+        if (ids is null || ids.Count == 0)
+            return new List<Amenity>();
+
+        var wanted = ids.Distinct().ToList();
 
         var found = await db.Amenities
-            .Where(a => a.IsActive && distinct.Contains(a.Id))
+            .Where(a => a.IsActive && wanted.Contains(a.Id))
             .ToListAsync(ct);
 
-        return found.Count == distinct.Count ? found : null;
+        if (found.Count != wanted.Count)
+            throw new BusinessRuleException("Some selected amenities do not exist");
+
+        return found;
     }
 
-    private async Task<List<Tag>?> LoadTagsAsync(List<Guid>? ids, CancellationToken ct)
+    private async Task<List<Tag>> FindTagsAsync(List<Guid>? ids, CancellationToken ct)
     {
-        var distinct = ids?.Distinct().ToList() ?? [];
-        if (distinct.Count == 0)
-            return [];
+        if (ids is null || ids.Count == 0)
+            return new List<Tag>();
+
+        var wanted = ids.Distinct().ToList();
 
         var found = await db.Tags
-            .Where(t => t.IsActive && distinct.Contains(t.Id))
+            .Where(t => t.IsActive && wanted.Contains(t.Id))
             .ToListAsync(ct);
 
-        return found.Count == distinct.Count ? found : null;
+        if (found.Count != wanted.Count)
+            throw new BusinessRuleException("Some selected tags do not exist");
+
+        return found;
     }
 
-    private static bool HighlightsWithinLimit(List<Tag> tags) =>
-        tags.Count(t => t.Kind == TagKind.Highlight) <= MaxHighlights;
-
-    private Task<Accommodation?> FindMineAsync(Guid ownerId, Guid id, CancellationToken ct) =>
-        db.Accommodations
+    private Task<Accommodation?> FindMineAsync(Guid ownerId, Guid id, CancellationToken ct)
+    {
+        return db.Accommodations
             .Include(a => a.Amenities)
             .Include(a => a.Tags)
             .Include(a => a.RoomTypes)
+            .Include(a => a.Photos)
             .AsSplitQuery()
             .FirstOrDefaultAsync(a => a.Id == id && a.OwnerId == ownerId, ct);
-
-    private static void Apply(Accommodation a, AccommodationRequest r)
-    {
-        a.Type = r.Type;
-        a.Country = r.Country?.Trim();
-        a.City = r.City?.Trim();
-        a.Street = r.Street?.Trim();
-        a.Building = r.Building?.Trim();
-        a.PostalCode = r.PostalCode?.Trim();
-        a.Title = r.Title?.Trim();
-        a.Description = r.Description?.Trim();
-        a.CheckInFrom = r.CheckInFrom;
-        a.CheckOutUntil = r.CheckOutUntil;
-        a.QuietHoursFrom = r.QuietHoursFrom;
-        a.PetsAllowed = r.PetsAllowed;
-        a.SmokingAllowed = r.SmokingAllowed;
-        a.EventsAllowed = r.EventsAllowed;
-        a.AdditionalRules = r.AdditionalRules?.Trim();
-        a.CheckInMethod = r.CheckInMethod;
-        a.CheckInInstructions = r.CheckInInstructions?.Trim();
-        a.InstantBook = r.InstantBook;
-        a.MinNights = r.MinNights;
-        a.MaxNights = r.MaxNights;
-        a.AdvanceNoticeDays = r.AdvanceNoticeDays;
-        a.CancellationPolicy = r.CancellationPolicy;
-        a.RegistrationNumber = r.RegistrationNumber?.Trim();
     }
-
-    private static AccommodationDto ToDto(Accommodation a) => new(
-        a.Id, a.Status, a.CreatedAt, a.Type,
-        a.Country, a.City, a.Street, a.Building, a.PostalCode,
-        a.Title, a.Description,
-        a.CheckInFrom, a.CheckOutUntil, a.QuietHoursFrom,
-        a.PetsAllowed, a.SmokingAllowed, a.EventsAllowed,
-        a.AdditionalRules, a.CheckInMethod, a.CheckInInstructions,
-        a.InstantBook, a.MinNights, a.MaxNights, a.AdvanceNoticeDays,
-        a.CancellationPolicy, a.RegistrationNumber,
-        a.Amenities
-            .OrderBy(x => x.Group).ThenBy(x => x.SortOrder)
-            .Select(x => new AmenityDto(x.Id, x.Code, x.Name, x.Group))
-            .ToList(),
-        a.Tags
-            .OrderBy(x => x.Kind).ThenBy(x => x.SortOrder)
-            .Select(x => new TagDto(x.Id, x.Code, x.Name, x.Kind))
-            .ToList());
 }

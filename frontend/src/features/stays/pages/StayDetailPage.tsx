@@ -41,7 +41,7 @@ function StayDetail({ detail }: { detail: ListingDetailDto }) {
     <div className="page-container pb-24 pt-6">
       <StayHeader listing={listing} reviews={reviews} />
       <div className="mt-5">
-        <Gallery />
+        <Gallery photos={listing.photos.map((p) => p.url)} />
       </div>
 
       <div className="mt-8 flex items-start justify-between">

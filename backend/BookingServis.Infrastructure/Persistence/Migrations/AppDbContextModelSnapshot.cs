@@ -34,7 +34,7 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AmenitiesId");
 
-                    b.ToTable("AccommodationAmenity", (string)null);
+                    b.ToTable("AccommodationAmenity");
                 });
 
             modelBuilder.Entity("AccommodationTag", b =>
@@ -49,7 +49,7 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TagsId");
 
-                    b.ToTable("AccommodationTag", (string)null);
+                    b.ToTable("AccommodationTag");
                 });
 
             modelBuilder.Entity("BookingServis.Domain.Catalog.Accommodation", b =>
@@ -155,7 +155,39 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.ToTable("Accommodations", (string)null);
+                    b.ToTable("Accommodations");
+                });
+
+            modelBuilder.Entity("BookingServis.Domain.Catalog.AccommodationPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccommodationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccommodationId", "SortOrder");
+
+                    b.ToTable("AccommodationPhotos");
                 });
 
             modelBuilder.Entity("BookingServis.Domain.Catalog.Amenity", b =>
@@ -190,7 +222,7 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Amenities", (string)null);
+                    b.ToTable("Amenities");
                 });
 
             modelBuilder.Entity("BookingServis.Domain.Catalog.RoomType", b =>
@@ -246,7 +278,7 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccommodationId");
 
-                    b.ToTable("RoomTypes", (string)null);
+                    b.ToTable("RoomTypes");
                 });
 
             modelBuilder.Entity("BookingServis.Domain.Catalog.Tag", b =>
@@ -281,7 +313,7 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Tags", (string)null);
+                    b.ToTable("Tags");
                 });
 
             modelBuilder.Entity("BookingServis.Infrastructure.Identity.AppUser", b =>
@@ -524,13 +556,22 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BookingServis.Domain.Catalog.Accommodation", b =>
                 {
-                    b.HasOne("BookingServis.Infrastructure.Identity.AppUser", "Owner")
+                    b.HasOne("BookingServis.Infrastructure.Identity.AppUser", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
 
-                    b.Navigation("Owner");
+            modelBuilder.Entity("BookingServis.Domain.Catalog.AccommodationPhoto", b =>
+                {
+                    b.HasOne("BookingServis.Domain.Catalog.Accommodation", "Accommodation")
+                        .WithMany("Photos")
+                        .HasForeignKey("AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Accommodation");
                 });
 
             modelBuilder.Entity("BookingServis.Domain.Catalog.RoomType", b =>
@@ -597,6 +638,8 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BookingServis.Domain.Catalog.Accommodation", b =>
                 {
+                    b.Navigation("Photos");
+
                     b.Navigation("RoomTypes");
                 });
 #pragma warning restore 612, 618

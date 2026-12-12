@@ -3,9 +3,11 @@ import { locationOf, minPrice, typeLabel } from "@/features/listings/utils";
 import type { ListingDto } from "@/shared/api/generated/model";
 import { formatEuro } from "@/shared/utils/format";
 import { ImagePlaceholder } from "@/shared/ui/ImagePlaceholder";
+import { photoUrl } from "@/shared/utils/photos";
 
 export function ListingTile({ listing: l }: { listing: ListingDto }) {
   const price = minPrice(l.roomTypes);
+  const cover = l.photos[0]?.url;
 
   return (
     <Link
@@ -13,7 +15,7 @@ export function ListingTile({ listing: l }: { listing: ListingDto }) {
       className="block overflow-hidden rounded-card border border-line-soft bg-surface transition-colors duration-200 hover:border-hover"
     >
       <div className="aspect-square">
-        <ImagePlaceholder />
+        <ImagePlaceholder src={cover ? photoUrl(cover, 600) : undefined} alt={l.title ?? ""} />
       </div>
       <div className="space-y-1 p-4">
         <h3 className="truncate font-sans text-base font-extrabold">{l.title ?? "Untitled"}</h3>

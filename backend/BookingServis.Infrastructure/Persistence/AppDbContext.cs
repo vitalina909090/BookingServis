@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options), IAppDbContext
 {
     public DbSet<Accommodation> Accommodations => Set<Accommodation>();
+    public DbSet<AccommodationPhoto> AccommodationPhotos => Set<AccommodationPhoto>();
     public DbSet<Amenity> Amenities => Set<Amenity>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<RoomType> RoomTypes => Set<RoomType>();
@@ -32,6 +33,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasMany(a => a.Amenities).WithMany();
             e.HasMany(a => a.Tags).WithMany();
+        });
+
+        builder.Entity<AccommodationPhoto>(e =>
+        {
+            e.HasOne(p => p.Accommodation)
+                .WithMany(a => a.Photos)
+                .HasForeignKey(p => p.AccommodationId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(p => new { p.AccommodationId, p.SortOrder });
         });
 
         builder.Entity<Amenity>(e =>

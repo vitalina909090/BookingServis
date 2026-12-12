@@ -1,6 +1,5 @@
 using BookingServis.Application.Abstractions.Identity;
 using BookingServis.Application.Abstractions.Persistence;
-using BookingServis.Application.Catalog;
 using BookingServis.Application.Common;
 using BookingServis.Application.Search;
 using BookingServis.Domain.Catalog;
@@ -26,6 +25,7 @@ public class ListingsController(IAppDbContext db, IHostReader hosts) : Controlle
             .Include(a => a.Amenities)
             .Include(a => a.Tags)
             .Include(a => a.RoomTypes)
+            .Include(a => a.Photos)
             .AsSplitQuery()
             .OrderByDescending(a => a.CreatedAt);
 
@@ -34,7 +34,7 @@ public class ListingsController(IAppDbContext db, IHostReader hosts) : Controlle
 
         var items = await query.ToListAsync(ct);
 
-        return Ok(items.Select(ToDto).ToList());
+        return Ok(items.Select(a => a.ToListingDto()).ToList());
     }
 
     [HttpGet("stats")]
@@ -67,40 +67,20 @@ public class ListingsController(IAppDbContext db, IHostReader hosts) : Controlle
             .Include(a => a.Amenities)
             .Include(a => a.Tags)
             .Include(a => a.RoomTypes)
+            .Include(a => a.Photos)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(a => a.Id == id, ct)
-            ?? throw new NotFoundException();
+            .FirstOrDefaultAsync(a => a.Id == id, ct);
 
-        var host = await hosts.GetAsync(item.OwnerId, ct)
-            ?? throw new NotFoundException();
+        if (item is null)
+            throw new NotFoundException();
 
-        return Ok(new ListingDetailDto(ToDto(item), host, ReviewsDto.Empty));
+        var host = await hosts.GetAsync(item.OwnerId, ct);
+        if (host is null)
+            throw new NotFoundException();
+
+        return Ok(new ListingDetailDto(item.ToListingDto(), host, ReviewsDto.Empty));
     }
 
     private IQueryable<Accommodation> Published() =>
         db.Accommodations.Where(a => a.Status == AccommodationStatus.Published);
-
-    private static ListingDto ToDto(Accommodation a) => new(
-        a.Id, a.Type, a.Title, a.Description, a.Country, a.City,
-        a.CheckInFrom, a.CheckOutUntil, a.QuietHoursFrom,
-        a.PetsAllowed, a.SmokingAllowed, a.EventsAllowed,
-        a.AdditionalRules, a.InstantBook, a.MinNights, a.MaxNights,
-        a.AdvanceNoticeDays, a.CancellationPolicy,
-        a.Amenities
-            .OrderBy(x => x.Group).ThenBy(x => x.SortOrder)
-            .Select(x => new AmenityDto(x.Id, x.Code, x.Name, x.Group))
-            .ToList(),
-        a.Tags
-            .OrderBy(x => x.Kind).ThenBy(x => x.SortOrder)
-            .Select(x => new TagDto(x.Id, x.Code, x.Name, x.Kind))
-            .ToList(),
-        a.RoomTypes
-            .OrderBy(r => r.Name)
-            .Select(r => new RoomTypeDto(
-                r.Id, r.AccommodationId, r.Name, r.Quantity,
-                r.MaxGuests, r.Bedrooms, r.Beds, r.Bathrooms, r.SizeSquareMeters,
-                r.PricePerNight, r.CleaningFee,
-                r.WeekendPremiumPercent, r.WeeklyDiscountPercent, r.MonthlyDiscountPercent))
-            .ToList(),
-        a.CheckInMethod);
 }

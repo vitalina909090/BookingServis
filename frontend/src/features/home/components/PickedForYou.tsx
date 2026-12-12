@@ -47,7 +47,7 @@ export function PickedForYou() {
         <Chip
           icon={<LayoutGrid />}
           dotClassName="bg-line"
-          solid={allSelected}
+          solid
           active={allSelected}
           onClick={() => setSelected([])}
         >

@@ -25,7 +25,8 @@ public record ListingDto(
     List<AmenityDto> Amenities,
     List<TagDto> Tags,
     List<RoomTypeDto> RoomTypes,
-    CheckInMethod? CheckInMethod
+    CheckInMethod? CheckInMethod,
+    List<PhotoDto> Photos
 );
 
 public record TypeCountDto(AccommodationType Type, int Count);
@@ -45,7 +46,7 @@ public record ReviewDto(
 
 public record ReviewsDto(int Count, double? Average, List<ReviewDto> Items)
 {
-    public static ReviewsDto Empty => new(0, null, []);
+    public static ReviewsDto Empty => new(0, null, new List<ReviewDto>());
 }
 
 public record ListingDetailDto(ListingDto Listing, HostDto Host, ReviewsDto Reviews);

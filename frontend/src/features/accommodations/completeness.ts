@@ -2,6 +2,7 @@ import type {
   AccommodationDto,
   RoomTypeDto,
 } from "@/shared/api/generated/model";
+import { MIN_PHOTOS, MIN_PHOTOS_LABEL } from "@/features/accommodations/photoRules";
 
 export type MissingSection = {
   step: string;
@@ -48,6 +49,10 @@ export function getMissingSections(
 
   if (a.amenities.length === 0) {
     add("amenities", "Amenities", ["Choose at least one amenity"]);
+  }
+
+  if (a.photos.length < MIN_PHOTOS) {
+    add("photos", "Photos", [`Add at least ${MIN_PHOTOS_LABEL}`]);
   }
 
   const description: string[] = [];

@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using BookingServis.Api.Common;
 using BookingServis.Application.Catalog;
 using BookingServis.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -12,15 +12,16 @@ namespace BookingServis.Api.Catalog;
 [Authorize(Roles = Roles.Owner)]
 public class RoomTypesController(IRoomTypeService service) : ControllerBase
 {
-    private Guid CurrentUserId => Guid.Parse(User.FindFirstValue("sub")!);
-
     [HttpGet]
     [ProducesResponseType<List<RoomTypeDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<List<RoomTypeDto>>> GetAll(Guid accommodationId, CancellationToken ct)
     {
-        var items = await service.GetAllAsync(accommodationId, CurrentUserId, ct);
-        return items.Count == 0 ? NotFound() : Ok(items);
+        var items = await service.GetAllAsync(accommodationId, User.GetUserId(), ct);
+        if (items is null)
+            return NotFound();
+
+        return Ok(items);
     }
 
     [HttpGet("{id:guid}")]
@@ -28,8 +29,11 @@ public class RoomTypesController(IRoomTypeService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RoomTypeDto>> GetById(Guid accommodationId, Guid id, CancellationToken ct)
     {
-        var item = await service.GetByIdAsync(accommodationId, CurrentUserId, id, ct);
-        return item is null ? NotFound() : Ok(item);
+        var item = await service.GetByIdAsync(accommodationId, User.GetUserId(), id, ct);
+        if (item is null)
+            return NotFound();
+
+        return Ok(item);
     }
 
     [HttpPost]
@@ -38,7 +42,7 @@ public class RoomTypesController(IRoomTypeService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RoomTypeDto>> Create(Guid accommodationId, RoomTypeRequest request, CancellationToken ct)
     {
-        var dto = await service.CreateAsync(accommodationId, CurrentUserId, request, ct);
+        var dto = await service.CreateAsync(accommodationId, User.GetUserId(), request, ct);
         return CreatedAtAction(nameof(GetById), new { accommodationId, id = dto.Id }, dto);
     }
 
@@ -48,8 +52,11 @@ public class RoomTypesController(IRoomTypeService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RoomTypeDto>> Update(Guid accommodationId, Guid id, RoomTypeRequest request, CancellationToken ct)
     {
-        var dto = await service.UpdateAsync(accommodationId, CurrentUserId, id, request, ct);
-        return dto is null ? NotFound() : Ok(dto);
+        var dto = await service.UpdateAsync(accommodationId, User.GetUserId(), id, request, ct);
+        if (dto is null)
+            return NotFound();
+
+        return Ok(dto);
     }
 
     [HttpDelete("{id:guid}")]
@@ -58,7 +65,10 @@ public class RoomTypesController(IRoomTypeService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid accommodationId, Guid id, CancellationToken ct)
     {
-        var deleted = await service.DeleteAsync(accommodationId, CurrentUserId, id, ct);
-        return deleted ? NoContent() : NotFound();
+        var deleted = await service.DeleteAsync(accommodationId, User.GetUserId(), id, ct);
+        if (!deleted)
+            return NotFound();
+
+        return NoContent();
     }
 }

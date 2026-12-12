@@ -59,7 +59,8 @@ public record AccommodationDto(
     CancellationPolicy? CancellationPolicy,
     string? RegistrationNumber,
     List<AmenityDto> Amenities,
-    List<TagDto> Tags
+    List<TagDto> Tags,
+    List<PhotoDto> Photos
 );
 
 public record AmenityDto(
