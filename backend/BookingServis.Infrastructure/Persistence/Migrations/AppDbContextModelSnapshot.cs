@@ -153,7 +153,16 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt")
+                        .HasFilter("\"Status\" = 'Published'");
+
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("Type")
+                        .HasFilter("\"Status\" = 'Published'");
+
+                    b.HasIndex("Country", "City")
+                        .HasFilter("\"Status\" = 'Published'");
 
                     b.ToTable("Accommodations");
                 });
@@ -276,7 +285,7 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AccommodationId");
+                    b.HasIndex("AccommodationId", "PricePerNight");
 
                     b.ToTable("RoomTypes");
                 });

@@ -20,6 +20,7 @@ import { BookingStepPage } from "@/features/accommodations/wizard/steps/BookingS
 import { ReviewStepPage } from "@/features/accommodations/wizard/steps/ReviewStepPage";
 import { TypeStepPage } from "@/features/accommodations/wizard/steps/TypeStepPage";
 import { StayDetailPage } from "@/features/stays/pages/StayDetailPage";
+import { SearchPage } from "@/features/search/pages/SearchPage";
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +31,14 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: "stays",
+        element: <SearchPage />
+      },
+      {
+        path: "stays/:id",
+        element: <StayDetailPage />
       },
       {
         path: "stays/:id",

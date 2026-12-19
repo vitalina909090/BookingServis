@@ -2,6 +2,8 @@ using BookingServis.Application.Abstractions.Identity;
 using BookingServis.Application.Abstractions.Persistence;
 using BookingServis.Application.Common;
 using BookingServis.Application.Search;
+using BookingServis.Application.Search.Dtos;
+using BookingServis.Application.Search.Services;
 using BookingServis.Domain.Catalog;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +15,7 @@ namespace BookingServis.Api.Search;
 [Route("api/listings")]
 [Produces("application/json")]
 [AllowAnonymous]
-public class ListingsController(IAppDbContext db, IHostReader hosts) : ControllerBase
+public class ListingsController(IAppDbContext db, IHostReader hosts, IListingSearchService search) : ControllerBase
 {
     private const int MaxTake = 50;
 
@@ -80,6 +82,21 @@ public class ListingsController(IAppDbContext db, IHostReader hosts) : Controlle
 
         return Ok(new ListingDetailDto(item.ToListingDto(), host, ReviewsDto.Empty));
     }
+
+    [HttpGet("search")]
+    [ProducesResponseType<SearchResultDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<SearchResultDto>> Search([FromQuery] ListingSearchRequest request, CancellationToken ct)
+    => Ok(await search.SearchAsync(request, ct));
+
+    [HttpGet("price-histogram")]
+    [ProducesResponseType<PriceHistogramDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PriceHistogramDto>> PriceHistogram([FromQuery] ListingSearchRequest request, CancellationToken ct)
+        => Ok(await search.PriceHistogramAsync(request, ct));
+
+    [HttpGet("destinations")]
+    [ProducesResponseType<List<DestinationDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<DestinationDto>>> Destinations([FromQuery] string? q, CancellationToken ct)
+        => Ok(await search.DestinationsAsync(q, ct));
 
     private IQueryable<Accommodation> Published() =>
         db.Accommodations.Where(a => a.Status == AccommodationStatus.Published);

@@ -28,18 +28,24 @@ import type {
   AccommodationRequest,
   AmenityDto,
   AuthResponse,
+  DestinationDto,
+  GetApiListingsDestinationsParams,
   GetApiListingsParams,
+  GetApiListingsPriceHistogramParams,
+  GetApiListingsSearchParams,
   ListingDetailDto,
   ListingDto,
   ListingStatsDto,
   LoginRequest,
   PhotoDto,
   PostApiAccommodationsAccommodationIdPhotosBody,
+  PriceHistogramDto,
   ProblemDetails,
   RegisterRequest,
   ReorderPhotosRequest,
   RoomTypeDto,
   RoomTypeRequest,
+  SearchResultDto,
   TagDto,
   UserDto,
   ValidationProblemDetails
@@ -362,6 +368,325 @@ export function useGetApiListingsId<TData = Awaited<ReturnType<typeof getApiList
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetApiListingsIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetApiListingsSearchUrl = (params?: GetApiListingsSearchParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["Types","Amenities","Tags"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/listings/search?${stringifiedParams}` : `/api/listings/search`
+}
+
+export const getApiListingsSearch = async (params?: GetApiListingsSearchParams, options?: Parameters<typeof apiFetch>[1]): Promise<SearchResultDto> => {
+
+  return apiFetch<SearchResultDto>(getGetApiListingsSearchUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApiListingsSearchQueryKey = (params?: GetApiListingsSearchParams,) => {
+    return [
+    `/api/listings/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiListingsSearchQueryOptions = <TData = Awaited<ReturnType<typeof getApiListingsSearch>>, TError = unknown>(params?: GetApiListingsSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiListingsSearchQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiListingsSearch>>> = ({ signal }) => getApiListingsSearch(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiListingsSearch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiListingsSearchQueryResult = NonNullable<Awaited<ReturnType<typeof getApiListingsSearch>>>
+export type GetApiListingsSearchQueryError = unknown
+
+
+export function useGetApiListingsSearch<TData = Awaited<ReturnType<typeof getApiListingsSearch>>, TError = unknown>(
+ params: undefined |  GetApiListingsSearchParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsSearch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListingsSearch>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListingsSearch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsSearch<TData = Awaited<ReturnType<typeof getApiListingsSearch>>, TError = unknown>(
+ params?: GetApiListingsSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsSearch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListingsSearch>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListingsSearch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsSearch<TData = Awaited<ReturnType<typeof getApiListingsSearch>>, TError = unknown>(
+ params?: GetApiListingsSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsSearch<TData = Awaited<ReturnType<typeof getApiListingsSearch>>, TError = unknown>(
+ params?: GetApiListingsSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiListingsSearchQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetApiListingsPriceHistogramUrl = (params?: GetApiListingsPriceHistogramParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["Types","Amenities","Tags"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/listings/price-histogram?${stringifiedParams}` : `/api/listings/price-histogram`
+}
+
+export const getApiListingsPriceHistogram = async (params?: GetApiListingsPriceHistogramParams, options?: Parameters<typeof apiFetch>[1]): Promise<PriceHistogramDto> => {
+
+  return apiFetch<PriceHistogramDto>(getGetApiListingsPriceHistogramUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApiListingsPriceHistogramQueryKey = (params?: GetApiListingsPriceHistogramParams,) => {
+    return [
+    `/api/listings/price-histogram`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiListingsPriceHistogramQueryOptions = <TData = Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError = unknown>(params?: GetApiListingsPriceHistogramParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiListingsPriceHistogramQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>> = ({ signal }) => getApiListingsPriceHistogram(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiListingsPriceHistogramQueryResult = NonNullable<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>>
+export type GetApiListingsPriceHistogramQueryError = unknown
+
+
+export function useGetApiListingsPriceHistogram<TData = Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError = unknown>(
+ params: undefined |  GetApiListingsPriceHistogramParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListingsPriceHistogram>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListingsPriceHistogram>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsPriceHistogram<TData = Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError = unknown>(
+ params?: GetApiListingsPriceHistogramParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListingsPriceHistogram>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListingsPriceHistogram>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsPriceHistogram<TData = Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError = unknown>(
+ params?: GetApiListingsPriceHistogramParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsPriceHistogram<TData = Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError = unknown>(
+ params?: GetApiListingsPriceHistogramParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsPriceHistogram>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiListingsPriceHistogramQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetApiListingsDestinationsUrl = (params?: GetApiListingsDestinationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/listings/destinations?${stringifiedParams}` : `/api/listings/destinations`
+}
+
+export const getApiListingsDestinations = async (params?: GetApiListingsDestinationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<DestinationDto[]> => {
+
+  return apiFetch<DestinationDto[]>(getGetApiListingsDestinationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApiListingsDestinationsQueryKey = (params?: GetApiListingsDestinationsParams,) => {
+    return [
+    `/api/listings/destinations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiListingsDestinationsQueryOptions = <TData = Awaited<ReturnType<typeof getApiListingsDestinations>>, TError = unknown>(params?: GetApiListingsDestinationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsDestinations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiListingsDestinationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiListingsDestinations>>> = ({ signal }) => getApiListingsDestinations(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiListingsDestinations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiListingsDestinationsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiListingsDestinations>>>
+export type GetApiListingsDestinationsQueryError = unknown
+
+
+export function useGetApiListingsDestinations<TData = Awaited<ReturnType<typeof getApiListingsDestinations>>, TError = unknown>(
+ params: undefined |  GetApiListingsDestinationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsDestinations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListingsDestinations>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListingsDestinations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsDestinations<TData = Awaited<ReturnType<typeof getApiListingsDestinations>>, TError = unknown>(
+ params?: GetApiListingsDestinationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsDestinations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiListingsDestinations>>,
+          TError,
+          Awaited<ReturnType<typeof getApiListingsDestinations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsDestinations<TData = Awaited<ReturnType<typeof getApiListingsDestinations>>, TError = unknown>(
+ params?: GetApiListingsDestinationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsDestinations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiListingsDestinations<TData = Awaited<ReturnType<typeof getApiListingsDestinations>>, TError = unknown>(
+ params?: GetApiListingsDestinationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiListingsDestinations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiListingsDestinationsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

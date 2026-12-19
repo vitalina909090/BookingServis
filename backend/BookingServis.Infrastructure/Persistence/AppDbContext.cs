@@ -33,6 +33,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasMany(a => a.Amenities).WithMany();
             e.HasMany(a => a.Tags).WithMany();
+
+            e.HasIndex(a => new { a.Country, a.City }).HasFilter("\"Status\" = 'Published'");
+            e.HasIndex(a => a.Type).HasFilter("\"Status\" = 'Published'");
+            e.HasIndex(a => a.CreatedAt).HasFilter("\"Status\" = 'Published'");
         });
 
         builder.Entity<AccommodationPhoto>(e =>
@@ -65,6 +69,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .WithMany(a => a.RoomTypes)
                 .HasForeignKey(r => r.AccommodationId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(r => new { r.AccommodationId, r.PricePerNight });
         });
     }
 }

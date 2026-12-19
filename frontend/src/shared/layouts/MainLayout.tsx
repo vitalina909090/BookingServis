@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/cn";
 
 export function MainLayout() {
   const { pathname } = useLocation();
-  const designed = pathname === "/" || pathname.startsWith("/stays/");
+  const designed = pathname === "/" || pathname === "/stays" || pathname.startsWith("/stays/");
 
   return (
     <>
