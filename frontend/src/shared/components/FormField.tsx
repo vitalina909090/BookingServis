@@ -28,7 +28,8 @@ function Field({
   );
 }
 
-const controlClass = "w-full rounded border p-2";
+const controlClass =
+  "w-full rounded-control border border-line bg-page px-3.5 py-2.5 text-ink placeholder:text-ink-subtle outline-none focus:border-hover";
 
 export function FormField({
   label,

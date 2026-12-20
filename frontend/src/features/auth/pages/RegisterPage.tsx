@@ -2,9 +2,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router";
 import { useRegister } from "@/features/auth/api";
+import { AuthCard, GoogleButton, OrDivider } from "@/features/auth/components/AuthParts";
 import { registerSchema, type RegisterValues } from "@/features/auth/schemas";
 import { getErrorMessage } from "@/shared/api/apiError";
 import { FormField } from "@/shared/components/FormField";
+import { Button } from "@/shared/ui/Button";
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -12,6 +14,7 @@ export function RegisterPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     watch,
     formState: { errors },
   } = useForm<RegisterValues>({
@@ -26,37 +29,43 @@ export function RegisterPage() {
     },
   });
 
+  // Google sign-up uses the same owner choice as the email form
+  const asOwner = watch("asOwner");
+
   const onSubmit = (values: RegisterValues) =>
     registerUser.mutate(values, { onSuccess: () => navigate("/profile") });
 
   return (
-    <div className="max-w-md p-6">
-      <h1 className="mb-4 text-xl font-bold">Registration</h1>
+    <AuthCard title="Create your account">
       {registerUser.isError && (
-        <p role="alert" className="mb-3 text-sm text-red-500">
+        <p role="alert" className="text-sm text-red-500">
           {getErrorMessage(
             registerUser.error,
             "Registration failed. Please try again.",
           )}
         </p>
       )}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
+
+      <GoogleButton href={`/api/auth/external/google?asOwner=${asOwner}`} />
+      <OrDivider />
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="grid grid-cols-2 gap-4">
           <FormField
-            label="First name *"
+            label="First name"
             autoComplete="given-name"
             error={errors.firstName?.message}
             {...register("firstName")}
           />
           <FormField
-            label="Last name *"
+            label="Last name"
             autoComplete="family-name"
             error={errors.lastName?.message}
             {...register("lastName")}
           />
         </div>
         <FormField
-          label="Email *"
+          label="Email"
           type="email"
           autoComplete="email"
           error={errors.email?.message}
@@ -69,37 +78,47 @@ export function RegisterPage() {
           error={errors.phoneNumber?.message}
           {...register("phoneNumber")}
         />
-        <FormField
-          label="Password *"
-          type="password"
-          autoComplete="new-password"
-          error={errors.password?.message}
-          {...register("password")}
-        />
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register("asOwner")} />I am a property owner
-          (I want to post listings)
+        <div className="space-y-1">
+          <FormField
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            error={errors.password?.message}
+            {...register("password")}
+          />
+          <p className="text-xs text-ink-muted">
+            Use 8+ characters with upper and lower case letters, a number and a special character.
+          </p>
+        </div>
+
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" {...register("asOwner")} />
+          <span>I am a property owner (I want to post listings)</span>
         </label>
-        <button
-          type="submit"
-          disabled={registerUser.isPending}
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+
+        <Button type="submit" size="lg" className="w-full" disabled={registerUser.isPending}>
+          {registerUser.isPending ? "Creating..." : "Create account"}
+        </Button>
+        <Button
+          variant="dark"
+          size="lg"
+          className="w-full"
+          onClick={() => {
+            // "Sign up as a Host" submits the same form with the owner role set
+            setValue("asOwner", true);
+            void handleSubmit(onSubmit)();
+          }}
         >
-          {registerUser.isPending ? "Creating..." : "Register"}
-        </button>
-        <a
-          href={`/api/auth/external/google?asOwner=${watch("asOwner")}`}
-          className="block rounded border px-4 py-2 text-center"
-        >
-          Continue with Google
-        </a>
+          Sign up as a Host
+        </Button>
       </form>
-      <p className="mt-4 text-sm">
+
+      <p className="text-center text-sm text-ink-muted">
         Already have an account?{" "}
-        <Link to="/login" className="text-blue-600">
+        <Link to="/login" className="text-accent">
           Log in
         </Link>
       </p>
-    </div>
+    </AuthCard>
   );
 }
