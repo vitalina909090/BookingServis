@@ -12,6 +12,7 @@ export function RegisterPage() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -86,6 +87,12 @@ export function RegisterPage() {
         >
           {registerUser.isPending ? "Creating..." : "Register"}
         </button>
+        <a
+          href={`/api/auth/external/google?asOwner=${watch("asOwner")}`}
+          className="block rounded border px-4 py-2 text-center"
+        >
+          Continue with Google
+        </a>
       </form>
       <p className="mt-4 text-sm">
         Already have an account?{" "}

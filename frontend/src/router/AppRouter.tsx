@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
+import { AuthCallbackPage } from "@/features/auth/pages/AuthCallbackPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { ProfilePage } from "@/features/auth/pages/ProfilePage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
       {
         path: "register",
         element: <RegisterPage />,
+      },
+      {
+        path: "auth/callback",
+        element: <AuthCallbackPage />,
       },
       {
         element: <ProtectedRoute />,
