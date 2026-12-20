@@ -1,7 +1,10 @@
 using System.Security.Claims;
 using BookingServis.Application.Abstractions.Identity;
 using BookingServis.Application.Identity;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingServis.Api.Identity;
@@ -9,7 +12,7 @@ namespace BookingServis.Api.Identity;
 [ApiController]
 [Route("api/auth")]
 [Produces("application/json")]
-public class AuthController(IIdentityService identity) : ControllerBase
+public class AuthController(IIdentityService identity, IConfiguration configuration) : ControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType<AuthResponse>(StatusCodes.Status201Created)]
@@ -51,6 +54,59 @@ public class AuthController(IIdentityService identity) : ControllerBase
                 statusCode: StatusCodes.Status401Unauthorized)
         };
     }
+
+#region externa;
+    [HttpGet("external/google")]
+    public async Task<IActionResult> GoogleLogin(
+        [FromServices] IAuthenticationSchemeProvider schemes,
+        [FromQuery] bool asOwner = false)
+    {
+        if (await schemes.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) is null)
+            return Problem(
+                title: "Google sign-in is not configured",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+
+        var properties = new AuthenticationProperties
+        {
+            RedirectUri = Url.Action(nameof(GoogleCallback))
+        };
+        properties.Items["asOwner"] = asOwner ? "true" : "false";
+        return Challenge(properties, GoogleDefaults.AuthenticationScheme);
+    }
+
+    // Step 2: after success the browser is sent back to the SPA with the JWT in the URL fragment.
+    // The fragment is never sent to the server, so the token stays out of request logs.
+    [HttpGet("external/google/callback")]
+    public async Task<IActionResult> GoogleCallback(CancellationToken ct)
+    {
+        var frontend = configuration["Frontend:Url"] ?? "http://localhost:3000";
+
+        var result = await HttpContext.AuthenticateAsync(IdentityConstants.ExternalScheme);
+        if (!result.Succeeded || result.Principal is null)
+            return Redirect($"{frontend}/login?error=google");
+
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+
+        var principal = result.Principal;
+        var providerKey = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        var email = principal.FindFirstValue(ClaimTypes.Email);
+        if (string.IsNullOrEmpty(providerKey) || string.IsNullOrEmpty(email))
+            return Redirect($"{frontend}/login?error=google");
+
+        var asOwner = result.Properties?.Items.TryGetValue("asOwner", out var flag) == true && flag == "true";
+
+        var info = new ExternalUserInfo(
+            Provider: GoogleDefaults.AuthenticationScheme,
+            ProviderKey: providerKey,
+            Email: email,
+            FirstName: principal.FindFirstValue(ClaimTypes.GivenName) ?? string.Empty,
+            LastName: principal.FindFirstValue(ClaimTypes.Surname) ?? string.Empty,
+            AsOwner: asOwner);
+
+        var auth = await identity.ExternalLoginAsync(info, ct);
+        return Redirect($"{frontend}/auth/callback#token={Uri.EscapeDataString(auth.AccessToken)}");
+    }
+#endregion
 
     [Authorize]
     [HttpGet("me")]
