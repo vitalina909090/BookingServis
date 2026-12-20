@@ -9,6 +9,7 @@
     { "key": "baseUrl", "value": "http://localhost:8080" },
     { "key": "password", "value": "Test!Passw0rd1" },
     { "key": "email", "value": "" },
+    { "key": "ownerEmail", "value": "" },
     { "key": "token", "value": "" }
   ],
   "event": [
@@ -20,6 +21,9 @@
           "// A fresh user for every run, so the tests can be repeated against the same database",
           "if (!pm.collectionVariables.get(\"email\")) {",
           "  pm.collectionVariables.set(\"email\", \"tester\" + Date.now() + \"@example.com\");",
+          "}",
+          "if (!pm.collectionVariables.get(\"ownerEmail\")) {",
+          "  pm.collectionVariables.set(\"ownerEmail\", \"owner\" + Date.now() + \"@example.com\");",
           "}"
         ]
       }
@@ -159,6 +163,80 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('status is 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register owner gets the Owner role",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{ownerEmail}}\", \"password\": \"{{password}}\", \"firstName\": \"Test\", \"lastName\": \"Owner\", \"asOwner\": true}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 201', () => pm.response.to.have.status(201));",
+              "pm.test('has Owner and not Traveler', () => {",
+              "  const roles = pm.response.json().user.roles;",
+              "  pm.expect(roles).to.include('Owner');",
+              "  pm.expect(roles).to.not.include('Traveler');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register with a taken email is rejected",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\", \"firstName\": \"Test\", \"lastName\": \"Tester\", \"asOwner\": false}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register with a weak password is rejected",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"weak.password@example.com\", \"password\": \"weak\", \"firstName\": \"Test\", \"lastName\": \"Tester\", \"asOwner\": false}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', () => pm.response.to.have.status(400));"
             ]
           }
         }
