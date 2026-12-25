@@ -35,7 +35,12 @@ export function Header() {
             Explore
           </NavLink>
           <DeadLink className={cn(navBase, "text-ink-muted")}>Trips</DeadLink>
-          <DeadLink className={cn(navBase, "text-ink-muted")}>Wishlist</DeadLink>
+          <NavLink
+            to="/favorites"
+            className={({ isActive }) => cn(navBase, isActive ? "text-ink" : "text-ink-muted")}
+          >
+            Wishlist
+          </NavLink>
           <DeadLink className={cn(navBase, "text-ink-muted")}>Messages</DeadLink>
         </nav>
 
