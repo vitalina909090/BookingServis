@@ -1,7 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
+import { AuthCallbackPage } from "@/features/auth/pages/AuthCallbackPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { ProfilePage } from "@/features/auth/pages/ProfilePage";
+import { FavoritesPage } from "@/features/favorites/pages/FavoritesPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
 import { ErrorPage } from "@/pages/ErrorPage";
 import { HomePage } from "@/pages/HomePage";
@@ -53,11 +55,19 @@ export const router = createBrowserRouter([
         element: <RegisterPage />,
       },
       {
+        path: "auth/callback",
+        element: <AuthCallbackPage />,
+      },
+      {
         element: <ProtectedRoute />,
         children: [
           {
             path: "profile",
             element: <ProfilePage />,
+          },
+          {
+            path: "favorites",
+            element: <FavoritesPage />,
           },
         ],
       },

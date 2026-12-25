@@ -1,0 +1,7 @@
+# Local build output and IDE files must not enter the image
+**/bin
+**/obj
+**/.vs
+**/.vscode
+**/*.user
+**/Properties/launchSettings.json

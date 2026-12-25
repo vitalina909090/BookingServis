@@ -25,4 +25,5 @@ public interface IIdentityService
     Task<RegisterResult> RegisterAsync(RegisterRequest request, CancellationToken ct);
     Task<LoginResult> LoginAsync(LoginRequest request, CancellationToken ct);
     Task<UserDto?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<AuthResponse> ExternalLoginAsync(ExternalUserInfo info, CancellationToken ct);
 }

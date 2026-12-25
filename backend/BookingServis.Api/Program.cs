@@ -4,7 +4,11 @@ using System.Text.Json.Serialization;
 using BookingServis.Api.Common;
 using BookingServis.Application.Abstractions.Identity;
 using BookingServis.Infrastructure;
+using BookingServis.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,9 +54,35 @@ builder.Services
         };
     });
 
+// Google sign-in. The external cookie carries the Google identity only during the
+// redirect round-trip; the API then issues its own JWT (see AuthController).
+var googleSection = builder.Configuration.GetSection("Authentication:Google");
+var externalAuth = builder.Services
+    .AddAuthentication()
+    .AddCookie(IdentityConstants.ExternalScheme);
+
+if (!string.IsNullOrWhiteSpace(googleSection["ClientId"]))
+{
+    externalAuth.AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
+    {
+        // Trim: a stray space or newline from copy-paste makes Google reject the client
+        options.ClientId = googleSection["ClientId"]!.Trim();
+        options.ClientSecret = (googleSection["ClientSecret"] ?? string.Empty).Trim();
+        options.SignInScheme = IdentityConstants.ExternalScheme;
+    });
+}
+
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+// Development only: bring the schema up to date before seeding.
+// Production migrations should be applied as an explicit deployment step.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
 
 // Roles, amenities, tags
 await app.Services.SeedAsync();

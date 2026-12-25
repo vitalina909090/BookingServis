@@ -1,4 +1,36 @@
 services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: BookingServis.Api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Inside the compose network the database host is "db", not localhost
+      ConnectionStrings__Default: Host=db;Port=5432;Database=bookingservis;Username=postgres;Password=postgres
+      Jwt__Key: ${JWT_KEY:-dev-only-secret-key-dev-only-secret-key}
+      Jwt__Issuer: BookingServis
+      Jwt__Audience: BookingServisClient
+      Jwt__ExpiresMinutes: 1440
+      Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME:-}
+      Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-}
+      Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-}
+      # Google sign-in is enabled only when GOOGLE_CLIENT_ID is set
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+    ports:
+      - "8080:8080"
+
+  web:
+    build:
+      context: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
   db:
     image: postgres:17
     environment:
@@ -9,6 +41,11 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bookingservis"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   pgdata:

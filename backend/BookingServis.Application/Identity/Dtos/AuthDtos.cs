@@ -27,3 +27,11 @@ public record AuthResponse(
     string AccessToken,
     DateTime ExpiresAtUtc,
     UserDto User);
+
+public record ExternalUserInfo(
+    string Provider,
+    string ProviderKey,
+    string Email,
+    string FirstName,
+    string LastName,
+    bool AsOwner = false);

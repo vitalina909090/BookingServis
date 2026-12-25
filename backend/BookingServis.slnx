@@ -3,4 +3,5 @@
   <Project Path="BookingServis.Application/BookingServis.Application.csproj" />
   <Project Path="BookingServis.Domain/BookingServis.Domain.csproj" />
   <Project Path="BookingServis.Infrastructure/BookingServis.Infrastructure.csproj" />
+  <Project Path="BookingServis.Seeder/BookingServis.Seeder.csproj" />
 </Solution>

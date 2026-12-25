@@ -243,6 +243,24 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.ToTable("Amenities");
                 });
 
+            modelBuilder.Entity("BookingServis.Domain.Catalog.Favorite", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccommodationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "AccommodationId");
+
+                    b.HasIndex("AccommodationId");
+
+                    b.ToTable("Favorites");
+                });
+
             modelBuilder.Entity("BookingServis.Domain.Catalog.RoomType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -586,6 +604,23 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.HasOne("BookingServis.Domain.Catalog.Accommodation", "Accommodation")
                         .WithMany("Photos")
                         .HasForeignKey("AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Accommodation");
+                });
+
+            modelBuilder.Entity("BookingServis.Domain.Catalog.Favorite", b =>
+                {
+                    b.HasOne("BookingServis.Domain.Catalog.Accommodation", "Accommodation")
+                        .WithMany()
+                        .HasForeignKey("AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookingServis.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
