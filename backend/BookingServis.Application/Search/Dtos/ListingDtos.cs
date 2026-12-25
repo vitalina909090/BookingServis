@@ -26,7 +26,9 @@ public record ListingDto(
     List<TagDto> Tags,
     List<RoomTypeDto> RoomTypes,
     CheckInMethod? CheckInMethod,
-    List<PhotoDto> Photos
+    List<PhotoDto> Photos,
+    double? Latitude,
+    double? Longitude
 );
 
 public record TypeCountDto(AccommodationType Type, int Count);

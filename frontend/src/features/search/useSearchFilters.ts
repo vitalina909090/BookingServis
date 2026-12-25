@@ -7,8 +7,10 @@ export function useSearchFilters() {
   const filters = useMemo(() => parseFilters(sp), [sp]);
 
   const update = useCallback(
-    (patch: Partial<SearchFilters>) => {
-      setSp(serializeFilters({ ...filters, ...patch, page: patch.page ?? 1 }));
+    (patch: Partial<SearchFilters>, options?: { replace?: boolean }) => {
+      const next = { ...filters, ...patch, page: patch.page ?? 1 };
+      if (patch.where) next.bounds = null;
+      setSp(serializeFilters(next), options);
     },
     [filters, setSp],
   );

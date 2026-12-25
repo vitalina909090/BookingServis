@@ -25,6 +25,10 @@ public class ListingSearchRequest : IValidatableObject
     public ListingSort Sort { get; set; } = ListingSort.Recommended;
     [Range(1, 10000)] public int Page { get; set; } = 1;
     [Range(1, 50)] public int PageSize { get; set; } = 12;
+    [Range(-90d, 90d)] public double? South { get; set; }
+    [Range(-180d, 180d)] public double? West { get; set; }
+    [Range(-90d, 90d)] public double? North { get; set; }
+    [Range(-180d, 180d)] public double? East { get; set; }
 
     public int Guests => (Adults ?? 0) + (Children ?? 0);
 
@@ -39,6 +43,13 @@ public class ListingSearchRequest : IValidatableObject
         var earliestAllowed = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
         if (CheckIn is { } c && c < earliestAllowed)
             yield return new ValidationResult("checkIn cannot be in the past.", [nameof(CheckIn)]);
+
+        var sides = new[] { South, West, North, East }.Count(x => x.HasValue);
+        if (sides is > 0 and < 4)
+            yield return new ValidationResult("Provide all of south, west, north and east.", [nameof(South)]);
+
+        if (South > North)
+            yield return new ValidationResult("south must not exceed north.", [nameof(South)]);
 
         if (Guests > 16)
             yield return new ValidationResult("Up to 16 guests.", [nameof(Adults), nameof(Children)]);
@@ -62,6 +73,18 @@ public record SearchItemDto(
 );
 
 public record SearchResultDto(List<SearchItemDto> Items, int Total, int Page, int PageSize);
+
+public record MapPointDto(
+    Guid Id,
+    double Latitude,
+    double Longitude,
+    decimal PriceFrom,
+    AccommodationType? Type,
+    string? Title,
+    string? City,
+    string? Country,
+    string? PhotoUrl
+);
 
 public record PriceHistogramDto(decimal Cap, List<int> Counts);
 

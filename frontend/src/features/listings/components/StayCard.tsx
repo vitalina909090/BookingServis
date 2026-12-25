@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight, Heart, Star } from "lucide-react";
 import { locationOf, typeLabel } from "@/features/listings/utils";
+import { shownPrice } from "@/features/search/price";
 import type { SearchItemDto } from "@/shared/api/generated/model";
 import { cn } from "@/shared/lib/cn";
 import { ImagePlaceholder } from "@/shared/ui/ImagePlaceholder";
@@ -13,6 +14,7 @@ type Props = {
   trip?: string;
   nights?: number;
   showTotal?: boolean;
+  onHover?: (id: string | null) => void;
 };
 
 const arrow =
@@ -23,18 +25,24 @@ export function StayCard({
   trip = "",
   nights = 0,
   showTotal = false,
+  onHover,
 }: Props) {
   const [index, setIndex] = useState(0);
   const photos = item.photos;
   const current = photos[index]?.url;
   const withTotal = showTotal && nights > 0;
-  const total = Math.round(item.priceFrom * nights * 100) / 100;
+  const total = shownPrice(item.priceFrom, nights, true);
 
   const step = (delta: number) =>
     setIndex((i) => (i + delta + photos.length) % photos.length);
 
   return (
-    <article className="group relative overflow-hidden rounded-card border border-line-soft bg-surface text-ink transition-colors duration-200 hover:border-hover">
+    <article
+      onMouseEnter={() => onHover?.(item.id)}
+      onMouseLeave={() => onHover?.(null)}
+      onFocus={() => onHover?.(item.id)}
+      onBlur={() => onHover?.(null)}
+      className="group relative overflow-hidden rounded-card border border-line-soft bg-surface text-ink transition-colors duration-200 hover:border-hover">
       <div className="relative aspect-[16/15]">
         <ImagePlaceholder
           src={current ? photoUrl(current, 600) : undefined}

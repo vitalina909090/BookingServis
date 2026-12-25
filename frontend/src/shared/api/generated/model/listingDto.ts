@@ -48,4 +48,8 @@ export interface ListingDto {
   roomTypes: RoomTypeDto[];
   checkInMethod: null | CheckInMethod;
   photos: PhotoDto[];
+  /** @nullable */
+  latitude: number | null;
+  /** @nullable */
+  longitude: number | null;
 }

@@ -33,6 +33,7 @@ public static class ListingMapping
             a.PetsAllowed, a.SmokingAllowed, a.EventsAllowed,
             a.AdditionalRules, a.InstantBook, a.MinNights, a.MaxNights,
             a.AdvanceNoticeDays, a.CancellationPolicy,
-            amenities, tags, rooms, a.CheckInMethod, photos);
+            amenities, tags, rooms, a.CheckInMethod, photos,
+            PublicCoordinates.Round(a.Latitude), PublicCoordinates.Round(a.Longitude));
     }
 }

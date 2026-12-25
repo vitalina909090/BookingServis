@@ -35,6 +35,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.HasMany(a => a.Tags).WithMany();
 
             e.HasIndex(a => new { a.Country, a.City }).HasFilter("\"Status\" = 'Published'");
+            e.HasIndex(a => new { a.Latitude, a.Longitude }).HasFilter("\"Status\" = 'Published'");
             e.HasIndex(a => a.Type).HasFilter("\"Status\" = 'Published'");
             e.HasIndex(a => a.CreatedAt).HasFilter("\"Status\" = 'Published'");
         });

@@ -219,3 +219,15 @@ body,
   background-color: var(--color-page);
   color: var(--color-ink);
 }
+
+.maplibregl-popup {
+  z-index: 5;
+}
+.maplibregl-popup .maplibregl-popup-content {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.maplibregl-popup .maplibregl-popup-tip {
+  display: none;
+}

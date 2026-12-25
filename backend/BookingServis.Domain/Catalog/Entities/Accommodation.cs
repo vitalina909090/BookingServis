@@ -19,6 +19,9 @@ public class Accommodation
     [MaxLength(100)] public string? Building { get; set; }
     [MaxLength(20)] public string? PostalCode { get; set; }
 
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+
     [MaxLength(50)] public string? Title { get; set; }
     [MaxLength(600)] public string? Description { get; set; }
 

@@ -1,5 +1,6 @@
 import { ACCOMMODATION_TYPES } from "@/features/accommodations/constants";
 import type { AccommodationType, GetApiListingsSearchParams } from "@/shared/api/generated/model";
+import { parseBounds, serializeBounds, type Bounds } from "./bounds";
 import { startOfToday, toIso } from "./dates";
 
 export const PAGE_SIZE = 12;
@@ -32,6 +33,7 @@ export type SearchFilters = {
   instantBook: boolean;
   sort: SortValue;
   page: number;
+  bounds: Bounds | null;
 };
 
 export const DEFAULT_FILTERS: SearchFilters = {
@@ -49,6 +51,7 @@ export const DEFAULT_FILTERS: SearchFilters = {
   instantBook: false,
   sort: "Recommended",
   page: 1,
+  bounds: null,
 };
 
 export function parseFilters(sp: URLSearchParams): SearchFilters {
@@ -102,6 +105,7 @@ export function parseFilters(sp: URLSearchParams): SearchFilters {
     instantBook: sp.get("instantBook") === "true",
     sort,
     page: int("page", 1, 1),
+    bounds: parseBounds(sp.get("bounds")),
   };
 }
 
@@ -125,6 +129,7 @@ export function serializeFilters(f: SearchFilters): URLSearchParams {
   if (f.instantBook) sp.set("instantBook", "true");
   if (f.sort !== d.sort) sp.set("sort", f.sort);
   if (f.page > 1) sp.set("page", String(f.page));
+  if (f.bounds) sp.set("bounds", serializeBounds(f.bounds));
 
   return sp;
 }
@@ -146,6 +151,10 @@ export function toApiParams(f: SearchFilters): GetApiListingsSearchParams {
     Sort: f.sort,
     Page: f.page,
     PageSize: PAGE_SIZE,
+    South: f.bounds?.south,
+    West: f.bounds?.west,
+    North: f.bounds?.north,
+    East: f.bounds?.east,
   };
 }
 

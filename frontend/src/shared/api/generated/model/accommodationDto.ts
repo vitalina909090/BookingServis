@@ -59,4 +59,8 @@ export interface AccommodationDto {
   amenities: AmenityDto[];
   tags: TagDto[];
   photos: PhotoDto[];
+  /** @nullable */
+  latitude: number | null;
+  /** @nullable */
+  longitude: number | null;
 }
