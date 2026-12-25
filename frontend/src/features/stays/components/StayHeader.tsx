@@ -1,5 +1,6 @@
 import { ChevronLeft, Star } from "lucide-react";
 import { Link } from "react-router";
+import { FavoriteButton } from "@/features/favorites/components/FavoriteButton";
 import { locationOf } from "@/features/listings/utils";
 import type { ListingDto, ReviewsDto } from "@/shared/api/generated/model";
 
@@ -39,6 +40,7 @@ export function StayHeader({ listing, reviews }: Props) {
           </p>
         </div>
 
+        <FavoriteButton accommodationId={listing.id} className="shrink-0" />
       </div>
     </header>
   );

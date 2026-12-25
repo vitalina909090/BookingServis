@@ -1,0 +1,11 @@
+{
+  "name": "bookingservis-tests",
+  "private": true,
+  "description": "API tests for BookingServis (Postman collection run with newman)",
+  "scripts": {
+    "test:api": "newman run tests/api/BookingServis.postman_collection.json --reporters cli"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
+  }
+}

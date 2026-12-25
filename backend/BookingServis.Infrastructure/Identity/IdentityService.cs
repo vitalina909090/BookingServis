@@ -1,4 +1,5 @@
 using BookingServis.Application.Abstractions.Identity;
+using BookingServis.Application.Common;
 using BookingServis.Application.Identity;
 using BookingServis.Domain.Common;
 using Microsoft.AspNetCore.Identity;
@@ -65,6 +66,44 @@ public class IdentityService(
 
         var roles = await users.GetRolesAsync(user);
         return ToDto(user, roles);
+    }
+
+    public async Task<AuthResponse> ExternalLoginAsync(ExternalUserInfo info, CancellationToken ct)
+    {
+        // 1. Returning user who already linked this provider
+        var user = await users.FindByLoginAsync(info.Provider, info.ProviderKey);
+
+        if (user is null)
+        {
+            // 2. An account with this email exists but was created with a password.
+            // Linking it automatically is unsafe here: the app does not confirm emails,
+            // so someone could register the address first and take over the Google login.
+            if (await users.FindByEmailAsync(info.Email) is not null)
+                throw new BusinessRuleException(
+                    "An account with this email already exists. Sign in with your password.");
+
+            // 3. New user: create without a password and link the Google identity
+            user = new AppUser
+            {
+                UserName = info.Email,
+                Email = info.Email,
+                EmailConfirmed = true, // Google has already verified the address
+                FirstName = info.FirstName.Trim(),
+                LastName = info.LastName.Trim(),
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var created = await users.CreateAsync(user);
+            if (!created.Succeeded)
+                throw new BusinessRuleException("Could not create the account from Google data.");
+
+            // The role comes from the frontend checkbox; it is applied only to new accounts
+            var role = info.AsOwner ? Roles.Owner : Roles.Traveler;
+            await users.AddToRoleAsync(user, role);
+            await users.AddLoginAsync(user, new UserLoginInfo(info.Provider, info.ProviderKey, info.Provider));
+        }
+
+        return await BuildAuthAsync(user);
     }
 
     private async Task<AuthResponse> BuildAuthAsync(AppUser user)

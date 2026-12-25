@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { ChevronLeft, ChevronRight, Heart, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { FavoriteButton } from "@/features/favorites/components/FavoriteButton";
 import { locationOf, typeLabel } from "@/features/listings/utils";
 import type { SearchItemDto } from "@/shared/api/generated/model";
 import { cn } from "@/shared/lib/cn";
@@ -41,13 +42,7 @@ export function StayCard({
           alt={item.title ?? ""}
         />
 
-        <button
-          type="button"
-          aria-label="Add to wishlist"
-          className="absolute right-3 top-3 z-10 grid size-8 cursor-pointer place-items-center text-white drop-shadow transition-colors hover:text-hover"
-        >
-          <Heart className="size-5" />
-        </button>
+        <FavoriteButton accommodationId={item.id} className="absolute right-3 top-3 z-10" />
 
         {photos.length > 1 && (
           <>

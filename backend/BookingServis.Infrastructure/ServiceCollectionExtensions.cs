@@ -2,6 +2,7 @@ using BookingServis.Application.Abstractions.Identity;
 using BookingServis.Application.Abstractions.Persistence;
 using BookingServis.Application.Abstractions.Storage;
 using BookingServis.Application.Catalog;
+using BookingServis.Application.Favorites;
 using BookingServis.Application.Search.Services;
 using BookingServis.Infrastructure.Identity;
 using BookingServis.Infrastructure.Persistence;
@@ -46,6 +47,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAccommodationService, AccommodationService>();
         services.AddScoped<IRoomTypeService, RoomTypeService>();
         services.AddScoped<IPhotoService, PhotoService>();
+        services.AddScoped<IFavoriteService, FavoriteService>();
 
         services.AddScoped<IListingSearchService, ListingSearchService>();
 

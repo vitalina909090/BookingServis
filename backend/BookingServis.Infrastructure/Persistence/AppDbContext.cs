@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Amenity> Amenities => Set<Amenity>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<RoomType> RoomTypes => Set<RoomType>();
+    public DbSet<Favorite> Favorites => Set<Favorite>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -71,6 +72,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .OnDelete(DeleteBehavior.Cascade);
 
             e.HasIndex(r => new { r.AccommodationId, r.PricePerNight });
+        });
+
+        builder.Entity<Favorite>(e =>
+        {
+            e.HasKey(f => new { f.UserId, f.AccommodationId });
+
+            e.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(f => f.Accommodation)
+                .WithMany()
+                .HasForeignKey(f => f.AccommodationId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
