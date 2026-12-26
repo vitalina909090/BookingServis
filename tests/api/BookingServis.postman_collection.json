@@ -11,6 +11,7 @@
     { "key": "email", "value": "" },
     { "key": "ownerEmail", "value": "" },
     { "key": "listingId", "value": "" },
+    { "key": "wishlistId", "value": "" },
     { "key": "token", "value": "" }
   ],
   "event": [
@@ -244,7 +245,7 @@
       ]
     },
     {
-      "name": "Favorites: pick a published listing",
+      "name": "Wishlists: pick a published listing",
       "request": {
         "method": "GET",
         "header": [],
@@ -266,11 +267,53 @@
       ]
     },
     {
-      "name": "Favorites: save listing",
+      "name": "Wishlists: create a list",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/wishlists",
+        "body": { "mode": "raw", "raw": "{\"name\": \"  Postman list  \"}", "options": { "raw": { "language": "json" } } }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 201', () => pm.response.to.have.status(201));",
+              "pm.test('new list is empty', () => pm.expect(pm.response.json().staysCount).to.equal(0));",
+              "pm.collectionVariables.set('wishlistId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists: create with a blank name is rejected",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/wishlists",
+        "body": { "mode": "raw", "raw": "{\"name\": \"   \"}", "options": { "raw": { "language": "json" } } }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists: save listing to the list",
       "request": {
         "method": "PUT",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/api/favorites/{{listingId}}"
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}/stays/{{listingId}}"
       },
       "event": [
         {
@@ -285,11 +328,30 @@
       ]
     },
     {
-      "name": "Favorites: wishlist contains the saved listing",
+      "name": "Wishlists: saving again is accepted",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}/stays/{{listingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 204 (idempotent)', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists: saved ids contain the listing",
       "request": {
         "method": "GET",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/api/favorites"
+        "url": "{{baseUrl}}/api/wishlists/saved"
       },
       "event": [
         {
@@ -298,8 +360,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('status is 200', () => pm.response.to.have.status(200));",
-              "pm.test('saved listing is in the wishlist', () => {",
-              "  pm.expect(pm.response.json().map(x => x.id)).to.include(pm.collectionVariables.get('listingId'));",
+              "pm.test('saved listing is in the saved ids', () => {",
+              "  pm.expect(pm.response.json()).to.include(pm.collectionVariables.get('listingId'));",
               "});"
             ]
           }
@@ -307,11 +369,33 @@
       ]
     },
     {
-      "name": "Favorites: remove listing",
+      "name": "Wishlists: list contains the stay",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('stay is in the list', () => {",
+              "  pm.expect(pm.response.json().stays.map(x => x.id)).to.include(pm.collectionVariables.get('listingId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists: remove stay from the list",
       "request": {
         "method": "DELETE",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/api/favorites/{{listingId}}"
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}/stays/{{listingId}}"
       },
       "event": [
         {
@@ -326,11 +410,11 @@
       ]
     },
     {
-      "name": "Favorites: wishlist no longer contains the listing",
+      "name": "Wishlists: list no longer contains the stay",
       "request": {
         "method": "GET",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/api/favorites"
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}"
       },
       "event": [
         {
@@ -338,8 +422,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('listing is gone from the wishlist', () => {",
-              "  pm.expect(pm.response.json().map(x => x.id)).to.not.include(pm.collectionVariables.get('listingId'));",
+              "pm.test('stay is gone from the list', () => {",
+              "  pm.expect(pm.response.json().stays.map(x => x.id)).to.not.include(pm.collectionVariables.get('listingId'));",
               "});"
             ]
           }
@@ -347,11 +431,49 @@
       ]
     },
     {
-      "name": "Favorites: save without token is rejected",
+      "name": "Wishlists: delete the list",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists: deleted list is gone",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlists: save without token is rejected",
       "request": {
         "method": "PUT",
         "header": [],
-        "url": "{{baseUrl}}/api/favorites/{{listingId}}"
+        "url": "{{baseUrl}}/api/wishlists/{{wishlistId}}/stays/{{listingId}}"
       },
       "event": [
         {

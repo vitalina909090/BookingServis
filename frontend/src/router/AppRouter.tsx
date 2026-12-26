@@ -4,6 +4,7 @@ import { AuthCallbackPage } from "@/features/auth/pages/AuthCallbackPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { ProfilePage } from "@/features/auth/pages/ProfilePage";
 import { FavoritesPage } from "@/features/favorites/pages/FavoritesPage";
+import { WishlistPage } from "@/features/favorites/pages/WishlistPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
 import { ErrorPage } from "@/pages/ErrorPage";
 import { HomePage } from "@/pages/HomePage";
@@ -64,6 +65,10 @@ export const router = createBrowserRouter([
           {
             path: "favorites",
             element: <FavoritesPage />,
+          },
+          {
+            path: "favorites/:id",
+            element: <WishlistPage />,
           },
         ],
       },

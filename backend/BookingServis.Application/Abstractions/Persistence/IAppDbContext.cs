@@ -10,6 +10,7 @@ public interface IAppDbContext
     DbSet<Amenity> Amenities { get; }
     DbSet<Tag> Tags { get; }
     DbSet<RoomType> RoomTypes { get; }
-    DbSet<Favorite> Favorites { get; }
+    DbSet<WishlistList> WishlistLists { get; }
+    DbSet<WishlistItem> WishlistItems { get; }
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }

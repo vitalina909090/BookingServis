@@ -15,7 +15,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Amenity> Amenities => Set<Amenity>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<RoomType> RoomTypes => Set<RoomType>();
-    public DbSet<Favorite> Favorites => Set<Favorite>();
+    public DbSet<WishlistList> WishlistLists => Set<WishlistList>();
+    public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -75,18 +76,30 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.HasIndex(r => new { r.AccommodationId, r.PricePerNight });
         });
 
-        builder.Entity<Favorite>(e =>
+        builder.Entity<WishlistList>(e =>
         {
-            e.HasKey(f => new { f.UserId, f.AccommodationId });
+            e.Property(l => l.Name).HasMaxLength(60).IsRequired();
 
             e.HasOne<AppUser>()
                 .WithMany()
-                .HasForeignKey(f => f.UserId)
+                .HasForeignKey(l => l.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(f => f.Accommodation)
+            e.HasIndex(l => l.UserId);
+        });
+
+        builder.Entity<WishlistItem>(e =>
+        {
+            e.HasKey(i => new { i.WishlistListId, i.AccommodationId });
+
+            e.HasOne(i => i.WishlistList)
+                .WithMany(l => l.Items)
+                .HasForeignKey(i => i.WishlistListId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(i => i.Accommodation)
                 .WithMany()
-                .HasForeignKey(f => f.AccommodationId)
+                .HasForeignKey(i => i.AccommodationId)
                 .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(i => i.AccommodationId);
         });
     }
 }

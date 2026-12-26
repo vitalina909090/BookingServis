@@ -243,24 +243,6 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.ToTable("Amenities");
                 });
 
-            modelBuilder.Entity("BookingServis.Domain.Catalog.Favorite", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AccommodationId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("UserId", "AccommodationId");
-
-                    b.HasIndex("AccommodationId");
-
-                    b.ToTable("Favorites");
-                });
-
             modelBuilder.Entity("BookingServis.Domain.Catalog.RoomType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -350,6 +332,48 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("BookingServis.Domain.Catalog.WishlistItem", b =>
+                {
+                    b.Property<Guid>("WishlistListId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccommodationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("WishlistListId", "AccommodationId");
+
+                    b.HasIndex("AccommodationId");
+
+                    b.ToTable("WishlistItems");
+                });
+
+            modelBuilder.Entity("BookingServis.Domain.Catalog.WishlistList", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("WishlistLists");
                 });
 
             modelBuilder.Entity("BookingServis.Infrastructure.Identity.AppUser", b =>
@@ -610,23 +634,6 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.Navigation("Accommodation");
                 });
 
-            modelBuilder.Entity("BookingServis.Domain.Catalog.Favorite", b =>
-                {
-                    b.HasOne("BookingServis.Domain.Catalog.Accommodation", "Accommodation")
-                        .WithMany()
-                        .HasForeignKey("AccommodationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("BookingServis.Infrastructure.Identity.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Accommodation");
-                });
-
             modelBuilder.Entity("BookingServis.Domain.Catalog.RoomType", b =>
                 {
                     b.HasOne("BookingServis.Domain.Catalog.Accommodation", "Accommodation")
@@ -636,6 +643,34 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Accommodation");
+                });
+
+            modelBuilder.Entity("BookingServis.Domain.Catalog.WishlistItem", b =>
+                {
+                    b.HasOne("BookingServis.Domain.Catalog.Accommodation", "Accommodation")
+                        .WithMany()
+                        .HasForeignKey("AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookingServis.Domain.Catalog.WishlistList", "WishlistList")
+                        .WithMany("Items")
+                        .HasForeignKey("WishlistListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Accommodation");
+
+                    b.Navigation("WishlistList");
+                });
+
+            modelBuilder.Entity("BookingServis.Domain.Catalog.WishlistList", b =>
+                {
+                    b.HasOne("BookingServis.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -694,6 +729,11 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.Navigation("Photos");
 
                     b.Navigation("RoomTypes");
+                });
+
+            modelBuilder.Entity("BookingServis.Domain.Catalog.WishlistList", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

@@ -33,6 +33,9 @@ internal sealed class TestDataSeeder(IServiceProvider services)
 
     private static readonly string[] Adjectives = ["Cozy", "Sunny", "Quiet", "Modern", "Bright"];
 
+    private static readonly string[] WishlistNames =
+        ["Weekend", "Summer 2027", "Merry Christmas", "Carpathians", "City breaks"];
+
     private readonly Faker faker = new();
 
     public async Task RunAsync()
@@ -56,14 +59,28 @@ internal sealed class TestDataSeeder(IServiceProvider services)
         var published = listings.Where(l => l.Status == AccommodationStatus.Published).ToList();
         foreach (var traveler in travelers)
         {
-            foreach (var listing in faker.Random.ListItems(published, faker.Random.Int(1, 4)))
+            var listCount = faker.Random.Int(1, 3);
+            for (var n = 0; n < listCount; n++)
             {
-                db.Favorites.Add(new Favorite
+                var list = new WishlistList
                 {
+                    Id = Guid.NewGuid(),
                     UserId = traveler.Id,
-                    AccommodationId = listing.Id,
+                    Name = faker.PickRandom(WishlistNames),
                     CreatedAt = DateTime.UtcNow
-                });
+                };
+
+                foreach (var listing in faker.Random.ListItems(published, faker.Random.Int(1, 4)).DistinctBy(l => l.Id))
+                {
+                    list.Items.Add(new WishlistItem
+                    {
+                        WishlistListId = list.Id,
+                        AccommodationId = listing.Id,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+
+                db.WishlistLists.Add(list);
             }
         }
 
