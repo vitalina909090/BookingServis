@@ -88,6 +88,11 @@ public class ListingsController(IAppDbContext db, IHostReader hosts, IListingSea
     public async Task<ActionResult<SearchResultDto>> Search([FromQuery] ListingSearchRequest request, CancellationToken ct)
     => Ok(await search.SearchAsync(request, ct));
 
+    [HttpGet("map")]
+    [ProducesResponseType<List<MapPointDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<MapPointDto>>> Map([FromQuery] ListingSearchRequest request, CancellationToken ct)
+        => Ok(await search.MapAsync(request, ct));
+
     [HttpGet("price-histogram")]
     [ProducesResponseType<PriceHistogramDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PriceHistogramDto>> PriceHistogram([FromQuery] ListingSearchRequest request, CancellationToken ct)

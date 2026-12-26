@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { StayCard } from "@/features/listings/components/StayCard";
 import { useGetApiListingsSearch } from "@/shared/api/generated/endpoints";
 import { cn } from "@/shared/lib/cn";
+import { useDismiss } from "@/shared/lib/useDismiss";
 import { Button } from "@/shared/ui/Button";
 import { Switch } from "@/shared/ui/Switch";
 import { CategoryChips } from "../components/CategoryChips";
 import { FiltersPanel } from "../components/FiltersPanel";
-import { MapPanel } from "../components/MapPanel";
 import { SearchBar } from "../components/SearchBar";
 import { StayTypeTabs } from "../components/StayTypeTabs";
 import { nightsBetween } from "../dates";
@@ -18,11 +18,17 @@ import { useSearchFilters } from "../useSearchFilters";
 
 const DEFAULT_ERROR = "Could not load stays. Please try again.";
 
+const MapPanel = lazy(() =>
+  import("../components/MapPanel").then((m) => ({ default: m.MapPanel })),
+);
+
 export function SearchPage() {
   const { filters, update, reset } = useSearchFilters();
   const [showTotal, setShowTotal] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
+  const filtersRef = useDismiss<HTMLDivElement>(filtersOpen, closeFilters);
 
   const { data, error, isPending, isError, isPlaceholderData, refetch } =
     useGetApiListingsSearch(toApiParams(filters), {
@@ -93,7 +99,10 @@ export function SearchPage() {
             onChange={(tags) => update({ tags })}
           />
         </div>
-        <div className="relative flex shrink-0 items-center gap-[0.5rem]">
+        <div
+          ref={filtersRef}
+          className="relative flex shrink-0 items-center gap-[0.5rem]"
+        >
           <Button
             variant="dark"
             aria-expanded={filtersOpen}
@@ -173,7 +182,9 @@ export function SearchPage() {
             <div className="py-16 text-center">
               <p className="text-lg font-bold">No stays match your search</p>
               <p className="mt-1 text-sm text-ink-muted">
-                Try other dates, fewer guests or another place.
+                {filters.bounds
+                  ? "Zoom out or move the map to see other places."
+                  : "Try other dates, fewer guests or another place."}
               </p>
               <Button variant="dark" className="mt-6" onClick={reset}>
                 Clear search
@@ -195,6 +206,7 @@ export function SearchPage() {
                   trip={trip}
                   nights={nights}
                   showTotal={showTotal}
+                  onHover={setHoveredId}
                 />
               ))}
             </div>
@@ -225,7 +237,22 @@ export function SearchPage() {
           )}
         </div>
 
-        <MapPanel />
+        <Suspense
+          fallback={
+            <div className="sticky top-24 h-[calc(100vh-8rem)] animate-pulse rounded-panel bg-surface" />
+          }
+        >
+          <MapPanel
+            filters={filters}
+            nights={nights}
+            showTotal={showTotal}
+            trip={trip}
+            hoveredId={hoveredId}
+            onBoundsChange={(bounds) =>
+              update({ bounds, where: "" }, { replace: true })
+            }
+          />
+        </Suspense>
       </div>
     </div>
   );

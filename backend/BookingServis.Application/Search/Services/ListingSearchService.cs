@@ -9,12 +9,15 @@ namespace BookingServis.Application.Search.Services;
 public interface IListingSearchService
 {
     Task<SearchResultDto> SearchAsync(ListingSearchRequest request, CancellationToken ct);
+    Task<List<MapPointDto>> MapAsync(ListingSearchRequest request, CancellationToken ct);
     Task<PriceHistogramDto> PriceHistogramAsync(ListingSearchRequest request, CancellationToken ct);
     Task<List<DestinationDto>> DestinationsAsync(string? q, CancellationToken ct);
 }
 
 public class ListingSearchService(IAppDbContext db) : IListingSearchService
 {
+    private const int MapPointsLimit = 200;
+
     private const int HistogramBuckets = 20;
     private const decimal HistogramCap = 250m;
 
@@ -72,6 +75,37 @@ public class ListingSearchService(IAppDbContext db) : IListingSearchService
             .ToListAsync(ct);
 
         return new SearchResultDto(items, total, r.Page, r.PageSize);
+    }
+
+    public async Task<List<MapPointDto>> MapAsync(ListingSearchRequest r, CancellationToken ct)
+    {
+        var points = await Build(r, applyPrice: true)
+            .Where(x => x.A.Latitude != null && x.A.Longitude != null)
+            .OrderByDescending(x => x.A.CreatedAt)
+            .ThenBy(x => x.A.Id)
+            .Take(MapPointsLimit)
+            .Select(x => new MapPointDto(
+                x.A.Id,
+                x.A.Latitude!.Value,
+                x.A.Longitude!.Value,
+                x.MinPrice!.Value,
+                x.A.Type,
+                x.A.Title,
+                x.A.City,
+                x.A.Country,
+                x.A.Photos
+                    .OrderBy(p => p.SortOrder)
+                    .Select(p => p.Url)
+                    .FirstOrDefault()))
+            .ToListAsync(ct);
+
+        return points
+            .Select(p => p with
+            {
+                Latitude = Math.Round(p.Latitude, 3),
+                Longitude = Math.Round(p.Longitude, 3),
+            })
+            .ToList();
     }
 
     public async Task<PriceHistogramDto> PriceHistogramAsync(ListingSearchRequest r, CancellationToken ct)
@@ -167,6 +201,14 @@ public class ListingSearchService(IAppDbContext db) : IListingSearchService
                     a.City != null && a.City.ToLower().Contains(city) &&
                     a.Country != null && a.Country.ToLower().Contains(country));
             }
+        }
+
+        if (r is { South: { } south, West: { } west, North: { } north, East: { } east })
+        {
+            q = q.Where(a => a.Latitude >= south && a.Latitude <= north);
+            q = west <= east
+                ? q.Where(a => a.Longitude >= west && a.Longitude <= east)
+                : q.Where(a => a.Longitude >= west || a.Longitude <= east);
         }
 
         if (r.CheckIn is { } checkIn && r.CheckOut is { } checkOut)

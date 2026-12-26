@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams } from "react-router";
+import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "react-router";
 import { isMultiRoom } from "@/features/accommodations/constants";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { useGetApiListingsId } from "@/shared/api/generated/endpoints";
@@ -18,6 +18,10 @@ export function StayDetailPage() {
   const { id = "" } = useParams();
   const { data, isPending, isError } = useGetApiListingsId(id);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [id]);
+
   if (isPending) {
     return (
       <div className="page-container pt-6">
@@ -34,7 +38,18 @@ export function StayDetailPage() {
 function StayDetail({ detail }: { detail: ListingDetailDto }) {
   const { listing, host, reviews } = detail;
   const rooms = listing.roomTypes;
-  const [roomId, setRoomId] = useState(rooms[0]?.id);
+  const [searchParams] = useSearchParams();
+  const [roomId, setRoomId] = useState(() => {
+    const guests =
+      Number(searchParams.get("adults") ?? 0) +
+      Number(searchParams.get("children") ?? 0);
+    const fitting = rooms.filter(
+      (r) =>
+        r.pricePerNight != null &&
+        (r.maxGuests == null || r.maxGuests >= guests),
+    );
+    return fitting.sort((a, b) => a.pricePerNight! - b.pricePerNight!)[0]?.id;
+  });
   const room = rooms.find((r) => r.id === roomId) ?? rooms[0];
 
   return (

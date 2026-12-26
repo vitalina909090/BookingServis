@@ -116,6 +116,9 @@ public class AccommodationService(IAppDbContext db, IPhotoStorage storage) : IAc
         if (request.MinNights > request.MaxNights)
             throw new BusinessRuleException("Minimum nights cannot be greater than maximum nights");
 
+        if (request.Latitude.HasValue != request.Longitude.HasValue)
+            throw new BusinessRuleException("Provide both latitude and longitude");
+
         var amenities = await FindAmenitiesAsync(request.AmenityIds, ct);
         var tags = await FindTagsAsync(request.TagIds, ct);
 

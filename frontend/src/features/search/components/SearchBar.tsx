@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { icons } from "../icons";
 import { Button } from "@/shared/ui/Button";
 import { cn } from "@/shared/lib/cn";
@@ -16,7 +16,11 @@ export type TripValue = Pick<
 >;
 
 type Panel = "where" | "dates" | "guests" | null;
-type Props = { value: TripValue; onSubmit: (value: TripValue) => void };
+type Props = {
+  value: TripValue;
+  onSubmit: (value: TripValue) => void;
+  onDraftChange?: (draft: TripValue) => void;
+};
 
 const field = "block w-full px-[1.3rem] py-3 text-left";
 
@@ -29,7 +33,17 @@ function Divider() {
   );
 }
 
-export function SearchBar({ value, onSubmit }: Props) {
+function toTrip(draft: TripValue): TripValue {
+  const complete = draft.checkIn && draft.checkOut;
+  return {
+    ...draft,
+    where: draft.where.trim(),
+    checkIn: complete ? draft.checkIn : null,
+    checkOut: complete ? draft.checkOut : null,
+  };
+}
+
+export function SearchBar({ value, onSubmit, onDraftChange }: Props) {
   const [draft, setDraft] = useState<TripValue>(value);
   const [panel, setPanel] = useState<Panel>(null);
 
@@ -40,15 +54,13 @@ export function SearchBar({ value, onSubmit }: Props) {
   const toggle = (p: Exclude<Panel, null>) =>
     setPanel((cur) => (cur === p ? null : p));
 
+  useEffect(() => {
+    onDraftChange?.(draft);
+  }, [draft, onDraftChange]);
+
   const submit = () => {
     setPanel(null);
-    const complete = draft.checkIn && draft.checkOut;
-    onSubmit({
-      ...draft,
-      where: draft.where.trim(),
-      checkIn: complete ? draft.checkIn : null,
-      checkOut: complete ? draft.checkOut : null,
-    });
+    onSubmit(toTrip(draft));
   };
 
   const datesLabel =
@@ -59,9 +71,12 @@ export function SearchBar({ value, onSubmit }: Props) {
         : "Add dates";
 
   const guests = draft.adults + draft.children;
-  const guestsLabel =
-    plural(guests, "guest") +
-    (draft.pets ? `, ${plural(draft.pets, "pet")}` : "");
+  const guestsLabel = [
+    guests ? plural(guests, "guest") : "",
+    draft.pets ? plural(draft.pets, "pet") : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div
@@ -128,7 +143,14 @@ export function SearchBar({ value, onSubmit }: Props) {
           onClick={() => toggle("guests")}
         >
           <span className="block text-xs font-extrabold">Guests</span>
-          <span className="block text-base text-ink">{guestsLabel}</span>
+          <span
+            className={cn(
+              "block text-base",
+              guestsLabel ? "text-ink" : "text-ink-muted",
+            )}
+          >
+            {guestsLabel || "Add guests"}
+          </span>
         </button>
         {panel === "guests" && <GuestsPicker value={draft} onChange={patch} />}
       </div>

@@ -61,7 +61,7 @@ export function GuestsPicker({ value, onChange }: Props) {
           <Counter
             label="adults"
             value={value.adults}
-            decDisabled={value.adults <= 1}
+            decDisabled={value.adults <= (value.children > 0 ? 1 : 0)}
             incDisabled={full}
             onDec={() => onChange({ adults: value.adults - 1 })}
             onInc={() => onChange({ adults: value.adults + 1 })}
@@ -78,7 +78,12 @@ export function GuestsPicker({ value, onChange }: Props) {
             decDisabled={value.children <= 0}
             incDisabled={full}
             onDec={() => onChange({ children: value.children - 1 })}
-            onInc={() => onChange({ children: value.children + 1 })}
+            onInc={() =>
+              onChange({
+                children: value.children + 1,
+                adults: Math.max(1, value.adults),
+              })
+            }
           />
         </div>
         <div className="flex items-center justify-between pt-3">

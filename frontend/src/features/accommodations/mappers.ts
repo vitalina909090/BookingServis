@@ -31,6 +31,8 @@ export function emptyRequest(type: AccommodationType): AccommodationRequest {
     street: null,
     building: null,
     postalCode: null,
+    latitude: null,
+    longitude: null,
     title: null,
     description: null,
     checkInFrom: null,

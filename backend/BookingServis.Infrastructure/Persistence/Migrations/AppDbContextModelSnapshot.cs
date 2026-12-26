@@ -108,6 +108,12 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                     b.Property<bool?>("InstantBook")
                         .HasColumnType("boolean");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
                     b.Property<int?>("MaxNights")
                         .HasColumnType("integer");
 
@@ -162,6 +168,9 @@ namespace BookingServis.Infrastructure.Persistence.Migrations
                         .HasFilter("\"Status\" = 'Published'");
 
                     b.HasIndex("Country", "City")
+                        .HasFilter("\"Status\" = 'Published'");
+
+                    b.HasIndex("Latitude", "Longitude")
                         .HasFilter("\"Status\" = 'Published'");
 
                     b.ToTable("Accommodations");

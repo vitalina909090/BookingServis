@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { tagIdsWith } from "@/features/accommodations/mappers";
 import {
   addressDraftSchema,
@@ -7,10 +7,17 @@ import {
 } from "@/features/accommodations/schemas";
 import { StepForm } from "@/features/accommodations/wizard/StepForm";
 import { useWizardForm } from "@/features/accommodations/wizard/useWizardForm";
+import { useAddressLocation } from "@/features/accommodations/useAddressLocation";
 import { useWizardStep } from "@/features/accommodations/wizard/useWizardStep";
 import { useGetApiTags } from "@/shared/api/generated/endpoints";
 import { CheckboxGroup } from "@/shared/components/CheckboxGroup";
 import { FormField } from "@/shared/components/FormField";
+
+const LocationPicker = lazy(() =>
+  import("@/features/accommodations/components/LocationPicker").then((m) => ({
+    default: m.LocationPicker,
+  })),
+);
 
 export function AddressStepPage() {
   const step = useWizardStep("address");
@@ -24,6 +31,7 @@ export function AddressStepPage() {
   const {
     register,
     submit,
+    getValues,
     formState: { errors },
   } = useWizardForm<AddressValues>({
     schema: addressSchema,
@@ -46,12 +54,35 @@ export function AddressStepPage() {
     tagIds: tagIdsWith(accommodation, "Surrounding", surroundingIds),
   });
 
+  const location = useAddressLocation(accommodation);
+  const [pointRequired, setPointRequired] = useState(false);
+
+  const withLocation = async (v: AddressValues) => {
+    const point = await location.locate(v);
+    return {
+      ...toPatch(v),
+      latitude: point?.latitude ?? null,
+      longitude: point?.longitude ?? null,
+    };
+  };
+
   return (
     <StepForm
       {...step.status}
-      onSubmit={submit("next", (v) => step.goNext(toPatch(v)))}
-      onSaveAndExit={submit("draft", (v) => step.saveAndExit(toPatch(v)))}
+      isSaving={step.status.isSaving || location.status === "searching"}
+      onSubmit={submit("next", async (v) => {
+        const patch = await withLocation(v);
+        if (patch.latitude === null) {
+          setPointRequired(true);
+          return;
+        }
+        step.goNext(patch);
+      })}
+      onSaveAndExit={submit("draft", async (v) =>
+        step.saveAndExit(await withLocation(v)),
+      )}
     >
+      <div className="space-y-3" onBlur={() => void location.locate(getValues())}>
       <FormField
         label="Country"
         error={errors.country?.message}
@@ -77,6 +108,21 @@ export function AddressStepPage() {
         error={errors.postalCode?.message}
         {...register("postalCode")}
       />
+      </div>
+
+      <Suspense fallback={<div className="h-72 animate-pulse rounded-card bg-surface" />}>
+        <LocationPicker
+          point={location.point}
+          status={location.status}
+          onSearch={() => void location.locate(getValues(), true)}
+          onPick={(point) => location.pick(point, getValues())}
+        />
+      </Suspense>
+      {pointRequired && !location.point && (
+        <p role="alert" className="text-sm text-red-600">
+          Choose the location on the map to continue.
+        </p>
+      )}
 
       <fieldset>
         <legend className="mb-1 text-sm">What’s around it? (optional)</legend>

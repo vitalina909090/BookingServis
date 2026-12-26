@@ -28,7 +28,9 @@ public record AccommodationRequest(
     CancellationPolicy? CancellationPolicy,
     [MaxLength(100)] string? RegistrationNumber,
     List<Guid>? AmenityIds,
-    List<Guid>? TagIds
+    List<Guid>? TagIds,
+    [Range(-90d, 90d)] double? Latitude,
+    [Range(-180d, 180d)] double? Longitude
 );
 
 public record AccommodationDto(
@@ -60,7 +62,9 @@ public record AccommodationDto(
     string? RegistrationNumber,
     List<AmenityDto> Amenities,
     List<TagDto> Tags,
-    List<PhotoDto> Photos
+    List<PhotoDto> Photos,
+    double? Latitude,
+    double? Longitude
 );
 
 public record AmenityDto(

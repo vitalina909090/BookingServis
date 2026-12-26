@@ -53,4 +53,24 @@ export type GetApiListingsSearchParams = {
    */
   PageSize?: number;
   Guests?: number;
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  South?: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  West?: number;
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  North?: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  East?: number;
 };

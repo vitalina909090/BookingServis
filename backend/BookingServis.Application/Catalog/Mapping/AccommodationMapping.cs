@@ -31,7 +31,7 @@ public static class AccommodationMapping
             a.AdditionalRules, a.CheckInMethod, a.CheckInInstructions,
             a.InstantBook, a.MinNights, a.MaxNights, a.AdvanceNoticeDays,
             a.CancellationPolicy, a.RegistrationNumber,
-            amenities, tags, photos);
+            amenities, tags, photos, a.Latitude, a.Longitude);
     }
 
     public static AmenityDto ToDto(this Amenity a)
@@ -57,6 +57,8 @@ public static class AccommodationMapping
         a.Street = r.Street.Clean();
         a.Building = r.Building.Clean();
         a.PostalCode = r.PostalCode.Clean();
+        a.Latitude = r.Latitude;
+        a.Longitude = r.Longitude;
         a.Title = r.Title.Clean();
         a.Description = r.Description.Clean();
         a.CheckInFrom = r.CheckInFrom;

@@ -1,5 +1,6 @@
+import { useCallback, useRef } from "react";
 import { useNavigate } from "react-router";
-import { SearchBar } from "@/features/search/components/SearchBar";
+import { SearchBar, type TripValue } from "@/features/search/components/SearchBar";
 import { StayTypeTabs } from "@/features/search/components/StayTypeTabs";
 import { DEFAULT_FILTERS, searchUrl } from "@/features/search/searchParams";
 import { typesForTab } from "@/features/search/stayTabs";
@@ -12,6 +13,10 @@ const number = (value: number | undefined) =>
 export function HeroSection() {
   const { stats } = useHomeStats();
   const navigate = useNavigate();
+  const draft = useRef<TripValue>(DEFAULT_FILTERS);
+  const keepDraft = useCallback((value: TripValue) => {
+    draft.current = value;
+  }, []);
 
   return (
     <section className="relative -mt-19 h-192">
@@ -59,11 +64,20 @@ export function HeroSection() {
         <div className="page-container space-y-3">
           <StayTypeTabs
             value="all"
-            onChange={(tab) => navigate(searchUrl({ types: typesForTab(tab) }))}
+            onChange={(tab) =>
+              navigate(
+                searchUrl({
+                  ...draft.current,
+                  where: draft.current.where.trim(),
+                  types: typesForTab(tab),
+                }),
+              )
+            }
           />
           <SearchBar
             value={DEFAULT_FILTERS}
             onSubmit={(trip) => navigate(searchUrl(trip))}
+            onDraftChange={keepDraft}
           />
         </div>
       </div>
