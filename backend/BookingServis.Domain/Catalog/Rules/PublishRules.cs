@@ -16,6 +16,8 @@ public static class PublishRules
             missing.Add("Street");
         if (string.IsNullOrWhiteSpace(a.PostalCode))
             missing.Add("Postal code");
+        if (a.Latitude is null || a.Longitude is null)
+            missing.Add("Map location");
         if (string.IsNullOrWhiteSpace(a.Title))
             missing.Add("Title");
         if (string.IsNullOrWhiteSpace(a.Description))

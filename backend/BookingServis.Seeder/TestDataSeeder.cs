@@ -9,21 +9,29 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BookingServis.Seeder;
 
-// Fills an empty development database with random but realistic test data.
-// Every generated account shares one password, so any of them can be used to log in.
 internal sealed class TestDataSeeder(IServiceProvider services)
 {
     private const string Password = "Test!Passw0rd1";
-    private const int OwnerCount = 5;
-    private const int TravelerCount = 8;
+    private const int OwnerCount = 2;
+    private const int TravelerCount = 2;
     private const int PublishedCount = 24;
     private const int DraftCount = 3;
-    private const int MaxHighlights = 2; // same limit AccommodationService enforces
 
-    private static readonly string[] Cities =
-        ["Lviv", "Kyiv", "Odesa", "Kharkiv", "Dnipro", "Ivano-Frankivsk", "Chernivtsi", "Uzhhorod"];
-    private static readonly string[] Adjectives = ["Cozy", "Sunny", "Quiet", "Modern", "Central", "Lakeside"];
-    private static readonly string[] RoomNames = ["Double room", "Studio", "Family room", "Twin room"];
+    private sealed record City(string Name, double Latitude, double Longitude, string[] Surroundings);
+
+    private static readonly City[] Cities =
+    [
+        new("Lviv", 49.8397, 24.0297, ["city"]),
+        new("Kyiv", 50.4501, 30.5234, ["city", "lake"]),
+        new("Odesa", 46.4690, 30.7300, ["city", "by-the-sea"]),
+        new("Kharkiv", 49.9935, 36.2304, ["city"]),
+        new("Dnipro", 48.4647, 35.0462, ["city"]),
+        new("Ivano-Frankivsk", 48.9226, 24.7111, ["mountains"]),
+        new("Chernivtsi", 48.2921, 25.9358, ["forest"]),
+        new("Uzhhorod", 48.6208, 22.2879, ["mountains", "forest"])
+    ];
+
+    private static readonly string[] Adjectives = ["Cozy", "Sunny", "Quiet", "Modern", "Bright"];
 
     private readonly Faker faker = new();
 
@@ -41,15 +49,14 @@ internal sealed class TestDataSeeder(IServiceProvider services)
         var listings = new List<Accommodation>();
         for (var i = 0; i < PublishedCount + DraftCount; i++)
         {
-            var owner = owners[i % owners.Count];
-            listings.Add(CreateListing(owner.Id, published: i < PublishedCount, amenities, tags));
+            listings.Add(CreateListing(i, owners[i % owners.Count].Id, amenities, tags));
         }
         db.Accommodations.AddRange(listings);
 
         var published = listings.Where(l => l.Status == AccommodationStatus.Published).ToList();
         foreach (var traveler in travelers)
         {
-            foreach (var listing in faker.Random.ListItems(published, faker.Random.Int(1, 4)).ToList())
+            foreach (var listing in faker.Random.ListItems(published, faker.Random.Int(1, 4)))
             {
                 db.Favorites.Add(new Favorite
                 {
@@ -73,7 +80,6 @@ internal sealed class TestDataSeeder(IServiceProvider services)
         var created = new List<AppUser>();
         for (var i = 1; i <= count; i++)
         {
-            // Readable prefix plus a short random suffix, so a rerun never collides on email
             var suffix = Guid.NewGuid().ToString("N")[..6];
             var email = $"{role.ToLowerInvariant()}{i}-{suffix}@example.com";
             var user = new AppUser
@@ -99,11 +105,15 @@ internal sealed class TestDataSeeder(IServiceProvider services)
         return created;
     }
 
-    private Accommodation CreateListing(Guid ownerId, bool published, List<Amenity> amenities, List<Tag> tags)
+    private Accommodation CreateListing(int index, Guid ownerId, List<Amenity> amenities, List<Tag> tags)
     {
         var id = Guid.NewGuid();
-        var type = faker.Random.Enum<AccommodationType>();
-        var city = faker.Random.ArrayElement(Cities);
+        var types = Enum.GetValues<AccommodationType>();
+        var type = types[index % types.Length];
+        var city = Cities[index % Cities.Length];
+        var published = index < PublishedCount;
+        var kind = type == AccommodationType.GuestHouse ? "guest house" : type.ToString().ToLowerInvariant();
+        var title = $"{faker.Random.ArrayElement(Adjectives)} {kind} in {city.Name}";
 
         return new Accommodation
         {
@@ -114,65 +124,87 @@ internal sealed class TestDataSeeder(IServiceProvider services)
 
             Type = type,
             Country = "Ukraine",
-            City = city,
+            City = city.Name,
             Street = faker.Address.StreetName(),
             Building = faker.Random.Int(1, 150).ToString(),
             PostalCode = faker.Random.Int(10000, 99999).ToString(),
-            Title = $"{faker.Random.ArrayElement(Adjectives)} {type} in {city}",
-            Description = Truncate(faker.Lorem.Paragraphs(2), 600),
+            Latitude = city.Latitude + faker.Random.Double(-0.015, 0.015),
+            Longitude = city.Longitude + faker.Random.Double(-0.02, 0.02),
+            Title = title,
+            Description = $"{title}. Clean, comfortable and close to shops and public transport.",
 
-            CheckInFrom = new TimeOnly(faker.Random.ArrayElement(new[] { 14, 15, 16 }), 0),
-            CheckOutUntil = new TimeOnly(faker.Random.ArrayElement(new[] { 10, 11, 12 }), 0),
-            QuietHoursFrom = faker.Random.Bool() ? new TimeOnly(22, 0) : null,
+            CheckInFrom = new TimeOnly(14, 0),
+            CheckOutUntil = new TimeOnly(11, 0),
+            QuietHoursFrom = new TimeOnly(22, 0),
             PetsAllowed = faker.Random.Bool(0.3f),
-            SmokingAllowed = false,
-            EventsAllowed = faker.Random.Bool(0.1f),
-            AdditionalRules = faker.Random.Bool(0.5f) ? Truncate(faker.Lorem.Sentence(), 1000) : null,
 
             CheckInMethod = faker.Random.Enum<CheckInMethod>(),
-            CheckInInstructions = "Instructions are sent after booking.",
             InstantBook = faker.Random.Bool(),
-            MinNights = faker.Random.ArrayElement(new[] { 1, 2, 3 }),
-            MaxNights = faker.Random.ArrayElement(new[] { 14, 30, 60 }),
-            AdvanceNoticeDays = faker.Random.ArrayElement(new[] { 0, 1, 3 }),
+            MinNights = faker.Random.Int(1, 2),
+            MaxNights = 30,
+            AdvanceNoticeDays = faker.Random.Int(0, 1),
             CancellationPolicy = faker.Random.Enum<CancellationPolicy>(),
-            RegistrationNumber = faker.Random.AlphaNumeric(10).ToUpperInvariant(),
 
             Amenities = faker.Random.ListItems(amenities, faker.Random.Int(3, 7)).ToList(),
-            Tags = PickTags(tags),
-            RoomTypes = Enumerable.Range(0, faker.Random.Int(1, 2)).Select(_ => CreateRoom(id)).ToList(),
-            Photos = published ? CreatePhotos(id) : new List<AccommodationPhoto>()
+            Tags = PickTags(tags, city),
+            RoomTypes = CreateRooms(id, type),
+            Photos = published ? CreatePhotos(id) : []
         };
     }
 
-    private List<Tag> PickTags(List<Tag> tags)
+    private List<Tag> PickTags(List<Tag> tags, City city)
     {
         var highlights = faker.Random.ListItems(
-            tags.Where(t => t.Kind == TagKind.Highlight).ToList(), faker.Random.Int(1, MaxHighlights));
-        var surroundings = faker.Random.ListItems(
-            tags.Where(t => t.Kind == TagKind.Surrounding).ToList(), faker.Random.Int(1, 2));
+            tags.Where(t => t.Kind == TagKind.Highlight).ToList(), faker.Random.Int(1, 2));
+        var surroundings = tags.Where(t => city.Surroundings.Contains(t.Code));
 
         return highlights.Concat(surroundings).ToList();
     }
 
-    private RoomType CreateRoom(Guid accommodationId) => new()
+    private List<RoomType> CreateRooms(Guid accommodationId, AccommodationType type) => type switch
+    {
+        AccommodationType.Apartment => [WholePlace(accommodationId, bedrooms: faker.Random.Int(1, 2))],
+        AccommodationType.Cabin => [WholePlace(accommodationId, bedrooms: faker.Random.Int(1, 2))],
+        AccommodationType.House => [WholePlace(accommodationId, bedrooms: faker.Random.Int(2, 4))],
+        AccommodationType.Villa => [WholePlace(accommodationId, bedrooms: faker.Random.Int(3, 5))],
+        AccommodationType.Hostel =>
+        [
+            Room(accommodationId, "Bed in a shared room", quantity: 6, guests: 1, beds: 1, price: faker.Random.Int(12, 25)),
+            Room(accommodationId, "Private double room", quantity: 2, guests: 2, beds: 1, price: faker.Random.Int(30, 50))
+        ],
+        _ =>
+        [
+            Room(accommodationId, "Double room", quantity: 3, guests: 2, beds: 1, price: faker.Random.Int(45, 90)),
+            Room(accommodationId, "Family room", quantity: 2, guests: 4, beds: 3, price: faker.Random.Int(95, 160))
+        ]
+    };
+
+    private RoomType WholePlace(Guid accommodationId, int bedrooms)
+    {
+        var room = Room(accommodationId, "Whole place", quantity: 1, guests: bedrooms * 2, beds: bedrooms,
+            price: bedrooms * faker.Random.Int(30, 60));
+        room.Bedrooms = bedrooms;
+        room.SizeSquareMeters = bedrooms * faker.Random.Int(25, 40);
+        return room;
+    }
+
+    private RoomType Room(Guid accommodationId, string name, int quantity, int guests, int beds, int price) => new()
     {
         Id = Guid.NewGuid(),
         AccommodationId = accommodationId,
-        Name = faker.Random.ArrayElement(RoomNames),
-        Quantity = faker.Random.Int(1, 3),
-        MaxGuests = faker.Random.Int(1, 6),
-        Bedrooms = faker.Random.Int(1, 3),
-        Beds = faker.Random.Int(1, 4),
-        Bathrooms = faker.Random.Int(1, 2),
-        SizeSquareMeters = faker.Random.Int(18, 120),
-        PricePerNight = Math.Round(faker.Random.Decimal(35, 260), 0),
-        CleaningFee = Math.Round(faker.Random.Decimal(0, 40), 0),
+        Name = name,
+        Quantity = quantity,
+        MaxGuests = guests,
+        Bedrooms = 1,
+        Beds = beds,
+        Bathrooms = 1,
+        SizeSquareMeters = faker.Random.Int(16, 35),
+        PricePerNight = price,
+        CleaningFee = faker.Random.Int(0, 30),
         WeekendPremiumPercent = faker.Random.Bool(0.3f) ? faker.Random.Int(5, 20) : null,
         WeeklyDiscountPercent = faker.Random.Bool(0.4f) ? faker.Random.Int(5, 20) : null
     };
 
-    // Publishing needs at least one photo. These are placeholder images, not Cloudinary uploads.
     private List<AccommodationPhoto> CreatePhotos(Guid accommodationId) =>
         Enumerable.Range(0, faker.Random.Int(2, 5)).Select(i => new AccommodationPhoto
         {
@@ -183,6 +215,4 @@ internal sealed class TestDataSeeder(IServiceProvider services)
             SortOrder = i,
             CreatedAt = DateTime.UtcNow
         }).ToList();
-
-    private static string Truncate(string text, int max) => text.Length <= max ? text : text[..max];
 }

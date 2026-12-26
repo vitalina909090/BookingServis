@@ -4,6 +4,7 @@ import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { StayCard } from "@/features/listings/components/StayCard";
 import { useGetApiListingsSearch } from "@/shared/api/generated/endpoints";
 import { cn } from "@/shared/lib/cn";
+import { useDismiss } from "@/shared/lib/useDismiss";
 import { Button } from "@/shared/ui/Button";
 import { Switch } from "@/shared/ui/Switch";
 import { CategoryChips } from "../components/CategoryChips";
@@ -27,6 +28,7 @@ export function SearchPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
+  const filtersRef = useDismiss<HTMLDivElement>(filtersOpen, closeFilters);
 
   const { data, error, isPending, isError, isPlaceholderData, refetch } =
     useGetApiListingsSearch(toApiParams(filters), {
@@ -97,7 +99,10 @@ export function SearchPage() {
             onChange={(tags) => update({ tags })}
           />
         </div>
-        <div className="relative flex shrink-0 items-center gap-[0.5rem]">
+        <div
+          ref={filtersRef}
+          className="relative flex shrink-0 items-center gap-[0.5rem]"
+        >
           <Button
             variant="dark"
             aria-expanded={filtersOpen}

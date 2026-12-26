@@ -36,6 +36,9 @@ export function getMissingSections(
   if (blank(a.city)) address.push("City or town");
   if (blank(a.street)) address.push("Street and house number");
   if (blank(a.postalCode)) address.push("Postal code");
+  if (a.latitude == null || a.longitude == null) {
+    address.push("Location on the map");
+  }
   add("address", "Location", address);
 
   if (rooms) {

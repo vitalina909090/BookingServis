@@ -112,7 +112,7 @@ export function FiltersPanel({ filters, onChange, onClose }: Props) {
     <div
       role="dialog"
       aria-label="Filters"
-      className="absolute right-0 top-full z-40 mt-2 w-96 rounded-panel border border-line bg-surface text-ink shadow-panel"
+      className="absolute right-0 top-full z-40 mt-2 max-h-[60vh] w-96 overflow-y-auto overscroll-contain rounded-panel border border-line bg-surface text-ink shadow-panel"
     >
       <div className="flex items-center justify-between px-6 pb-2 pt-5">
         <h2 className="text-lg">Filters</h2>

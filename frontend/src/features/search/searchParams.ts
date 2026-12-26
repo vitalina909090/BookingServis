@@ -40,7 +40,7 @@ export const DEFAULT_FILTERS: SearchFilters = {
   where: "",
   checkIn: null,
   checkOut: null,
-  adults: 2,
+  adults: 0,
   children: 0,
   pets: 0,
   types: [],
@@ -73,7 +73,7 @@ export function parseFilters(sp: URLSearchParams): SearchFilters {
     .getAll("types")
     .filter((t): t is StayType => validTypes.includes(t));
 
-  const adults = Math.min(int("adults", DEFAULT_FILTERS.adults, 1), MAX_GUESTS);
+  const adults = Math.min(int("adults", 0), MAX_GUESTS);
   const children = Math.min(int("children", 0), MAX_GUESTS - adults);
 
   let checkIn = sp.get("checkIn");
@@ -118,7 +118,7 @@ export function serializeFilters(f: SearchFilters): URLSearchParams {
     sp.set("checkIn", f.checkIn);
     sp.set("checkOut", f.checkOut);
   }
-  if (f.adults !== d.adults) sp.set("adults", String(f.adults));
+  if (f.adults) sp.set("adults", String(f.adults));
   if (f.children) sp.set("children", String(f.children));
   if (f.pets) sp.set("pets", String(f.pets));
   f.types.forEach((t) => sp.append("types", t));
@@ -139,8 +139,8 @@ export function toApiParams(f: SearchFilters): GetApiListingsSearchParams {
     Where: f.where || undefined,
     CheckIn: f.checkIn ?? undefined,
     CheckOut: f.checkOut ?? undefined,
-    Adults: f.adults,
-    Children: f.children,
+    Adults: f.adults || undefined,
+    Children: f.children || undefined,
     Pets: f.pets || undefined,
     Types: f.types.length ? f.types : undefined,
     PriceMin: f.priceMin ?? undefined,
@@ -164,7 +164,7 @@ export function tripQuery(f: SearchFilters): string {
     sp.set("checkIn", f.checkIn);
     sp.set("checkOut", f.checkOut);
   }
-  sp.set("adults", String(f.adults));
+  if (f.adults) sp.set("adults", String(f.adults));
   if (f.children) sp.set("children", String(f.children));
   if (f.pets) sp.set("pets", String(f.pets));
   return sp.toString();

@@ -55,6 +55,7 @@ export function AddressStepPage() {
   });
 
   const location = useAddressLocation(accommodation);
+  const [pointRequired, setPointRequired] = useState(false);
 
   const withLocation = async (v: AddressValues) => {
     const point = await location.locate(v);
@@ -69,7 +70,14 @@ export function AddressStepPage() {
     <StepForm
       {...step.status}
       isSaving={step.status.isSaving || location.status === "searching"}
-      onSubmit={submit("next", async (v) => step.goNext(await withLocation(v)))}
+      onSubmit={submit("next", async (v) => {
+        const patch = await withLocation(v);
+        if (patch.latitude === null) {
+          setPointRequired(true);
+          return;
+        }
+        step.goNext(patch);
+      })}
       onSaveAndExit={submit("draft", async (v) =>
         step.saveAndExit(await withLocation(v)),
       )}
@@ -110,6 +118,11 @@ export function AddressStepPage() {
           onPick={(point) => location.pick(point, getValues())}
         />
       </Suspense>
+      {pointRequired && !location.point && (
+        <p role="alert" className="text-sm text-red-600">
+          Choose the location on the map to continue.
+        </p>
+      )}
 
       <fieldset>
         <legend className="mb-1 text-sm">What’s around it? (optional)</legend>

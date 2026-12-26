@@ -43,10 +43,6 @@ export const router = createBrowserRouter([
         element: <StayDetailPage />
       },
       {
-        path: "stays/:id",
-        element: <StayDetailPage />,
-      },
-      {
         path: "login",
         element: <LoginPage />,
       },
